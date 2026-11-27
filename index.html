@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sharan Dashboard</title>
+<style>
+:root{
+  --bg:#08090d; --bg2:#0e1117; --bg3:#13161f; --bg4:#0a0d14;
+  --border:#13161f; --border2:#1e2535; --border3:#1a1f2e;
+  --text:#e2e8f0; --text2:#94a3b8; --text3:#64748b; --text4:#4b5563; --text5:#374151;
+  --topbar-bg:rgba(8,9,13,.92); --sheet-head:#0d1017;
+  --row-odd:#08090d; --row-even:#0a0d14; --row-hover:#111928; --th-hover:#111520;
+  --input-bg:#13161f; --tab-bg:#0a0c12; --oc-bg:#0e1117; --mbox-bg:#13161f;
+  --scard-bg:#0e1117; --cmt-bg:#0e1117; --cin-bg:#08090d;
+  --ai-bubble-bot:#13161f; --aiin-bg:#0e1117; --upzone-border:#1e2535;
+  --acard-bg:#0e1117; --modal-bg:#0e1117; --min-bg:#08090d;
+  --kpi-sub:#374151; --scrollbar:#2a3042; --tl-border:#08090d;
+  --atglance-bg:#0a0c12; --atglance-border:#13161f;
+}
+body.light{
+  --bg:#f1f5fb; --bg2:#ffffff; --bg3:#e8ecf4; --bg4:#edf1f9;
+  --border:#dde3ef; --border2:#c8d0e3; --border3:#d4daea;
+  --text:#0f172a; --text2:#334155; --text3:#64748b; --text4:#94a3b8; --text5:#94a3b8;
+  --topbar-bg:rgba(241,245,251,.96); --sheet-head:#e8ecf4;
+  --row-odd:#ffffff; --row-even:#f8faff; --row-hover:#ebf0fb; --th-hover:#dde3ef;
+  --input-bg:#ffffff; --tab-bg:#edf1f9; --oc-bg:#ffffff; --mbox-bg:#e8ecf4;
+  --scard-bg:#ffffff; --cmt-bg:#ffffff; --cin-bg:#f1f5fb;
+  --ai-bubble-bot:#f1f5fb; --aiin-bg:#ffffff; --upzone-border:#c8d0e3;
+  --acard-bg:#ffffff; --modal-bg:#ffffff; --min-bg:#f1f5fb;
+  --kpi-sub:#64748b; --scrollbar:#c8d0e3; --tl-border:#f1f5fb;
+  --atglance-bg:#edf1f9; --atglance-border:#c8d0e3;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;transition:background .25s,color .25s}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:4px}
+#homeView{display:block}#detailView{display:none;min-height:100vh}
+
+.theme-toggle{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);width:34px;height:34px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .15s;flex-shrink:0}
+.theme-toggle:hover{background:var(--border2);color:var(--text)}
+
+/* TOP BAR */
+.topbar{position:sticky;top:0;z-index:200;background:var(--topbar-bg);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 32px;height:58px;display:flex;align-items:center;gap:16px;transition:background .25s,border .25s}
+.logo-mark{width:30px;height:30px;background:linear-gradient(135deg,#4f6ef7,#9f7aea);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0}
+.logo-text{font-size:14px;font-weight:700;color:var(--text);margin-left:10px}
+.logo-sub{font-size:11px;color:var(--text4);margin-top:-1px}
+.topbar-mid{flex:1;padding:0 24px}
+.search-wrap{position:relative;max-width:400px}
+.search-wrap input{width:100%;background:var(--input-bg);border:1px solid var(--border2);border-radius:10px;padding:8px 14px 8px 36px;font-size:13px;color:var(--text);outline:none;transition:border .2s,background .25s}
+.search-wrap input::placeholder{color:var(--text5)}
+.search-wrap input:focus{border-color:#4f6ef7}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--text5)}
+.icon-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);width:34px;height:34px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s}
+.icon-btn:hover{background:var(--border2);color:var(--text)}
+
+/* KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--border)}
+.kpi{padding:18px 28px;border-right:1px solid var(--border);position:relative;overflow:hidden;transition:background .25s}
+.kpi:last-child{border-right:none}
+.kpi::after{content:'';position:absolute;inset:0;opacity:.04;pointer-events:none}
+.kpi.bl::after{background:#4f6ef7}.kpi.gr::after{background:#10b981}.kpi.rd::after{background:#ef4444}.kpi.am::after{background:#f59e0b}.kpi.pu::after{background:#9f7aea}
+.kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--text4);font-weight:600}
+.kpi-val{font-size:22px;font-weight:800;margin:3px 0 2px}
+.kpi.bl .kpi-val{color:#818cf8}.kpi.gr .kpi-val{color:#34d399}.kpi.rd .kpi-val{color:#ef4444}.kpi.am .kpi-val{color:#f59e0b}.kpi.pu .kpi-val{color:#9f7aea}
+.kpi-sub{font-size:11px;color:var(--kpi-sub)}
+
+/* FILTER BAR */
+.filter-bar{padding:14px 32px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);flex-wrap:wrap;background:var(--bg);transition:background .25s,border .25s}
+.fl{font-size:11px;color:var(--text4);text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-right:4px}
+.fpill{padding:5px 14px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid var(--border2);color:var(--text3);background:transparent;transition:all .15s;white-space:nowrap}
+.fpill:hover{border-color:var(--text5);color:var(--text2)}
+.fpill.on{color:#fff;border-color:transparent}
+.fpill.f-all.on{background:#334155}
+.fpill.f-red.on{background:#991b1b}
+.fpill.f-amber.on{background:#92400e}
+.fpill.f-green.on{background:#065f46}
+body.light .fpill.f-all.on{background:#334155}
+body.light .fpill.f-red.on{background:#dc2626}
+body.light .fpill.f-amber.on{background:#d97706}
+body.light .fpill.f-green.on{background:#059669}
+
+/* EXCEL TABLE */
+.sheet-toolbar{padding:10px 24px;display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-bottom:1px solid var(--border)}
+.sheet-wrap{padding:0 24px 32px;overflow-x:auto;background:var(--bg);transition:background .25s}
+.sheet{width:100%;border-collapse:separate;border-spacing:0;font-size:12px}
+.sheet thead th{
+  padding:10px 14px;text-align:left;
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--text4);background:var(--sheet-head);
+  border-bottom:2px solid var(--border2);
+  border-right:1px solid var(--border);
+  white-space:nowrap;cursor:pointer;user-select:none;
+  transition:background .2s,color .2s;
+}
+.sheet thead th:first-child{border-left:3px solid transparent}
+.sheet thead th:last-child{border-right:none;cursor:default}
+.sheet thead th:hover{color:var(--text2);background:var(--th-hover)}
+.sheet thead th .sort-icon{margin-left:4px;opacity:.4;font-size:9px}
+.sheet thead th.sorted .sort-icon{opacity:1;color:#4f6ef7}
+.sheet tbody tr{cursor:pointer;transition:background .1s}
+.sheet tbody tr:nth-child(even) td{background:var(--row-even)}
+.sheet tbody tr:nth-child(odd) td{background:var(--row-odd)}
+.sheet tbody tr:hover td{background:var(--row-hover)!important}
+.sheet tbody tr.row-red td:first-child{border-left:3px solid #ef4444!important}
+.sheet tbody tr.row-amber td:first-child{border-left:3px solid #f59e0b!important}
+.sheet tbody tr.row-green td:first-child{border-left:3px solid #10b981!important}
+.sheet td{
+  padding:10px 14px;
+  border-bottom:1px solid var(--border);
+  border-right:1px solid var(--border);
+  white-space:nowrap;vertical-align:middle;
+  color:var(--text2);transition:background .1s;
+}
+.sheet td:first-child{border-left:3px solid transparent}
+.sheet td:last-child{border-right:none}
+.sheet tfoot td{
+  padding:10px 14px;
+  background:var(--sheet-head);
+  border-top:2px solid var(--border2);
+  border-right:1px solid var(--border);
+  font-size:11px;color:var(--text3);
+  white-space:nowrap;
+}
+.sheet tfoot td:first-child{border-left:3px solid transparent}
+.sheet tfoot td:last-child{border-right:none}
+.cell-name{font-weight:600;color:var(--text);font-size:13px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.cell-arr{font-weight:700;color:#4f6ef7;font-size:13px}
+.cell-pip{font-weight:600;color:#059669;font-size:12px}
+.cell-ren{font-size:12px;color:var(--text2)}
+.cell-city{font-size:11px;color:var(--text4)}
+.cell-opps{font-size:11px;color:var(--text3);text-align:center}
+.spill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
+.spill.r{background:rgba(239,68,68,.15);color:#ef4444}
+.spill.a{background:rgba(245,158,11,.15);color:#d97706}
+.spill.g{background:rgba(16,185,129,.15);color:#059669}
+body.light .spill.r{background:rgba(239,68,68,.1);color:#dc2626}
+body.light .spill.a{background:rgba(245,158,11,.1);color:#b45309}
+body.light .spill.g{background:rgba(16,185,129,.1);color:#047857}
+.sdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;flex-shrink:0}
+.sdot.r{background:#ef4444;box-shadow:0 0 5px rgba(239,68,68,.5)}
+.sdot.a{background:#f59e0b;box-shadow:0 0 5px rgba(245,158,11,.5)}
+.sdot.g{background:#10b981;box-shadow:0 0 5px rgba(16,185,129,.5)}
+.view-link{font-size:11px;color:#4f6ef7;font-weight:600}
+.cmt-pill{display:inline-block;background:#4f6ef7;color:#fff;border-radius:10px;font-size:9px;font-weight:700;padding:1px 6px}
+
+/* DETAIL TOPBAR */
+.detail-tb{position:sticky;top:0;z-index:200;background:var(--topbar-bg);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 32px;height:58px;display:flex;align-items:center;gap:14px;transition:background .25s}
+.back-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;font-weight:600;transition:all .15s}
+.back-btn:hover{background:var(--border2);color:var(--text)}
+.dt-info{flex:1;min-width:0}
+.dt-name{font-size:16px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt-meta{display:flex;align-items:center;gap:10px;margin-top:3px;flex-wrap:wrap}
+.d-arr{font-size:20px;font-weight:800;color:#4f6ef7}
+.d-ren{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:4px 12px;text-align:center}
+.d-ren-l{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--text4)}
+.d-ren-v{font-size:12px;font-weight:700;color:var(--text)}
+
+/* TABS */
+.tabs{background:var(--tab-bg);border-bottom:1px solid var(--border);padding:0 32px;display:flex;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none;transition:background .25s}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:14px 20px;font-size:12px;font-weight:600;color:var(--text4);border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.tab:hover{color:var(--text2)}.tab.on{color:#4f6ef7;border-bottom-color:#4f6ef7}
+.tab-body{padding:28px 32px;max-width:1200px;background:var(--bg);min-height:calc(100vh - 160px);transition:background .25s}
+.pane{display:none}.pane.on{display:block}
+
+/* OVERVIEW */
+.rbox{border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:13px;line-height:1.65;display:flex;gap:12px;align-items:flex-start}
+.rbox.red{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);color:#dc2626}
+.rbox.amber{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);color:#b45309}
+.rbox.green{background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.2);color:#047857}
+.rbox-icon{font-size:18px;flex-shrink:0}
+.ov-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.oc{background:var(--oc-bg);border:1px solid var(--border3);border-radius:12px;padding:18px;transition:background .25s,border .25s}
+.oc.full{grid-column:1/-1}
+.oc-label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--text4);font-weight:600;margin-bottom:12px}
+.oc-text{font-size:13px;color:var(--text2);line-height:1.7}
+.oc-ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.oc-ul li{font-size:13px;color:var(--text2);padding-left:16px;position:relative;line-height:1.5}
+.oc-ul li::before{content:'▸';position:absolute;left:0;color:#4f6ef7;font-size:11px}
+.mrow{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
+.mbox{background:var(--mbox-bg);border-radius:10px;padding:12px 16px;min-width:100px;transition:background .25s}
+.ml{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--text4);font-weight:600}
+.mv{font-size:18px;font-weight:800;color:var(--text);margin-top:3px}
+.mv.blue{color:#4f6ef7!important}.mv.green{color:#059669!important}.mv.amber{color:#d97706!important}.mv.purple{color:#7c3aed!important}.mv.red{color:#dc2626!important}
+
+/* OPPS */
+.dtable{width:100%;border-collapse:collapse}
+.dtable th{padding:11px 16px;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text4);font-weight:600;text-align:left;border-bottom:1px solid var(--border)}
+.dtable td{padding:13px 16px;font-size:13px;color:var(--text2);border-bottom:1px solid var(--border)}
+.dtable tbody tr:hover td{background:var(--row-hover)}
+.dtable tbody tr:last-child td{border-bottom:none}
+.twrap{background:var(--bg3);border:1px solid var(--border3);border-radius:12px;overflow:hidden;transition:background .25s}
+.oname{font-weight:600;color:var(--text)}
+.oamt{font-weight:700;color:#4f6ef7}
+.sc{padding:3px 9px;border-radius:6px;font-size:10px;font-weight:700;white-space:nowrap}
+.sc-won{background:rgba(16,185,129,.15);color:#059669}
+.sc-neg{background:rgba(251,146,60,.15);color:#ea580c}
+.sc-work{background:rgba(79,110,247,.15);color:#4f6ef7}
+.sc-qual{background:rgba(124,58,237,.15);color:#7c3aed}
+.sc-val{background:rgba(6,182,212,.15);color:#0891b2}
+.sc-init{background:rgba(16,185,129,.08);color:#10b981}
+.sc-id{background:var(--bg3);color:var(--text3)}
+.sc-risk{background:rgba(239,68,68,.15);color:#dc2626}
+.sc-lost{background:var(--bg3);color:var(--text4)}
+
+/* TIMELINE */
+.tline{position:relative;padding-left:30px;max-width:680px}
+.tline::before{content:'';position:absolute;left:9px;top:4px;bottom:0;width:2px;background:linear-gradient(to bottom,#4f6ef7,#7c3aed 60%,transparent)}
+.tl-entry{position:relative;margin-bottom:22px}
+.tl-dot{position:absolute;left:-25px;top:5px;width:12px;height:12px;border-radius:50%;background:#4f6ef7;border:2px solid var(--tl-border);box-shadow:0 0 10px rgba(79,110,247,.4)}
+.tl-year{font-size:11px;font-weight:700;color:#4f6ef7;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.tl-desc{font-size:13px;color:var(--text2);line-height:1.6}
+.tl-amt{font-size:12px;font-weight:600;color:#059669;margin-top:3px}
+
+/* SUPPORT */
+.scard{background:var(--scard-bg);border:1px solid var(--border3);border-radius:12px;padding:18px;margin-bottom:14px;max-width:680px;transition:background .25s}
+.sc-head{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--text4);font-weight:600;margin-bottom:12px}
+.arow{padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text2)}
+.arow:last-child{border-bottom:none}
+.empty{font-size:13px;color:var(--text5);font-style:italic}
+
+/* COMMENTS */
+.cmtwrap{max-width:720px}
+.cmt{background:var(--cmt-bg);border:1px solid var(--border3);border-radius:12px;padding:16px;margin-bottom:10px;transition:background .25s}
+.cmt-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.cmt-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#4f6ef7,#9f7aea);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.cmt-author{font-size:13px;font-weight:600;color:var(--text)}
+.cmt-time{font-size:11px;color:var(--text5);margin-left:4px}
+.cmt-type{padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600;margin-left:auto}
+.ct-note{background:rgba(79,110,247,.12);color:#4f6ef7}
+.ct-call{background:rgba(124,58,237,.12);color:#7c3aed}
+.ct-risk{background:rgba(239,68,68,.12);color:#dc2626}
+.ct-action{background:rgba(16,185,129,.12);color:#059669}
+.cmt-body{font-size:13px;color:var(--text2);line-height:1.65;white-space:pre-wrap}
+.add-cmt{background:var(--cmt-bg);border:1px solid var(--border3);border-radius:12px;padding:16px;margin-top:16px;transition:background .25s}
+.add-cmt-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text4);font-weight:600;margin-bottom:12px}
+textarea.cinput{width:100%;background:var(--cin-bg);border:1px solid var(--border2);border-radius:9px;padding:12px 14px;color:var(--text);font-size:13px;resize:vertical;min-height:80px;outline:none;font-family:inherit;line-height:1.5;transition:background .25s,border .25s}
+textarea.cinput:focus{border-color:#4f6ef7}
+.cmt-actions{display:flex;gap:8px;margin-top:10px;align-items:center}
+select.ctsel{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:7px 12px;color:var(--text2);font-size:12px;cursor:pointer;outline:none}
+
+/* AI */
+.aiwrap{display:flex;flex-direction:column;height:calc(100vh - 200px);max-height:720px;max-width:800px}
+.ai-nokey{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);border-radius:12px;padding:28px;text-align:center;color:#dc2626}
+.ai-nokey h3{font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px}
+.ai-nokey p{font-size:13px;margin-bottom:14px}
+.aimessages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-bottom:12px}
+.aimsg{display:flex;gap:10px;align-items:flex-start}
+.aimsg.u{flex-direction:row-reverse}
+.aibubble{max-width:78%;padding:12px 16px;border-radius:12px;font-size:13px;line-height:1.65}
+.aimsg.b .aibubble{background:var(--ai-bubble-bot);border:1px solid var(--border2);color:var(--text2);border-radius:4px 12px 12px 12px;transition:background .25s}
+.aimsg.u .aibubble{background:#1e3a8a;color:#e0e7ff;border-radius:12px 4px 12px 12px}
+body.light .aimsg.u .aibubble{background:#3b5bdb;color:#fff}
+.aiav{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px}
+.aiav.bot{background:var(--bg3);border:1px solid var(--border2)}
+.aiav.usr{background:linear-gradient(135deg,#4f6ef7,#9f7aea)}
+.typing{display:flex;gap:4px;padding:12px 16px;background:var(--ai-bubble-bot);border-radius:4px 12px 12px 12px;width:60px}
+.typing span{width:6px;height:6px;background:#4f6ef7;border-radius:50%;animation:bob 1.1s infinite}
+.typing span:nth-child(2){animation-delay:.18s}.typing span:nth-child(3){animation-delay:.36s}
+@keyframes bob{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.sqrow{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 14px}
+.sq{padding:5px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:20px;font-size:11px;color:var(--text3);cursor:pointer;transition:all .15s}
+.sq:hover{background:var(--border2);color:var(--text2)}
+.airow{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+textarea.aiin{flex:1;background:var(--aiin-bg);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;color:var(--text);font-size:13px;resize:none;outline:none;font-family:inherit;max-height:120px;min-height:46px;line-height:1.4;transition:background .25s,border .25s}
+textarea.aiin:focus{border-color:#4f6ef7}
+.aisend{background:#4f6ef7;border:none;color:#fff;width:46px;height:46px;border-radius:12px;cursor:pointer;font-size:17px;flex-shrink:0;transition:background .15s}
+.aisend:hover{background:#6082f8}.aisend:disabled{background:var(--bg3);color:var(--text4);cursor:not-allowed}
+
+/* UPLOAD */
+.upzone{border:2px dashed var(--upzone-border);border-radius:14px;padding:50px 32px;text-align:center;cursor:pointer;transition:all .2s;position:relative;max-width:620px}
+.upzone:hover,.upzone.drag{border-color:#4f6ef7;background:rgba(79,110,247,.04)}
+.upzone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.up-icon{font-size:44px;margin-bottom:14px}
+.up-title{font-size:15px;font-weight:600;color:var(--text2);margin-bottom:6px}
+.up-sub{font-size:12px;color:var(--text4)}
+.up-img{max-width:100%;border-radius:10px;border:1px solid var(--border2);margin:14px 0;max-height:280px;object-fit:contain}
+.acard{background:var(--acard-bg);border:1px solid var(--border3);border-radius:12px;padding:20px;margin-top:14px;max-width:720px;transition:background .25s}
+.a-label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#059669;font-weight:600;margin-bottom:12px}
+.a-body{font-size:13px;color:var(--text2);line-height:1.75;white-space:pre-wrap}
+.up-loading{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--acard-bg);border:1px solid var(--border3);border-radius:10px;margin-top:12px}
+.up-spin{width:18px;height:18px;border:2px solid var(--border2);border-top-color:#4f6ef7;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sep{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--text4);font-weight:600;margin:28px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:580px}
+.fg label{display:block;font-size:11px;color:var(--text3);font-weight:600;margin-bottom:5px}
+input.fin{width:100%;background:var(--aiin-bg);border:1px solid var(--border2);border-radius:9px;padding:9px 12px;color:var(--text);font-size:13px;outline:none;font-family:inherit;transition:background .25s,border .25s}
+input.fin:focus{border-color:#4f6ef7}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;display:none;align-items:center;justify-content:center}
+.modal-bg.on{display:flex}
+.modal{background:var(--modal-bg);border:1px solid var(--border2);border-radius:16px;padding:28px;width:460px;max-width:95vw;transition:background .25s}
+.modal h3{font-size:16px;font-weight:700;color:var(--text);margin-bottom:4px}
+.modal .msub{font-size:12px;color:var(--text4);margin-bottom:22px}
+.mgrp{margin-bottom:14px}
+.mgrp label{display:block;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+input.min{width:100%;background:var(--min-bg);border:1px solid var(--border2);border-radius:8px;padding:9px 13px;color:var(--text);font-size:13px;outline:none;font-family:inherit;transition:background .25s}
+input.min:focus{border-color:#4f6ef7}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+
+/* BUTTONS */
+.btn{padding:8px 18px;border-radius:9px;border:none;cursor:pointer;font-size:12px;font-weight:700;transition:all .15s}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}
+.btn-ghost:hover{background:var(--border2);color:var(--text)}
+.btn-blue{background:#4f6ef7;color:#fff}
+.btn-blue:hover{background:#6082f8}
+
+@media(max-width:900px){.ov-grid{grid-template-columns:1fr}.kpi-row{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.kpi-row{grid-template-columns:repeat(2,1fr)}.topbar,.filter-bar{padding-left:16px;padding-right:16px}.tab-body{padding:20px 16px}}
+
+/* HEALTH SCORE PILL */
+.hs-pill{font-size:10px;padding:1px 7px;border-radius:8px;font-weight:700;margin-left:6px;display:inline-block}
+.hs-pill.hs-r{background:rgba(239,68,68,.12);color:#ef4444}
+.hs-pill.hs-a{background:rgba(245,158,11,.12);color:#d97706}
+.hs-pill.hs-g{background:rgba(16,185,129,.12);color:#059669}
+
+/* TASKS */
+.task-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;margin-bottom:6px;background:var(--bg3);border:1px solid var(--border)}
+.task-item.done{opacity:.5}
+.task-item.overdue .task-due{color:#ef4444!important;font-weight:700}
+.task-due{font-size:10px;padding:2px 8px;border-radius:6px;background:var(--bg4);color:var(--text3);white-space:nowrap}
+.task-src-ai{font-size:9px;padding:1px 6px;border-radius:4px;background:rgba(79,110,247,.12);color:#4f6ef7}
+.task-cb{width:16px;height:16px;cursor:pointer;flex-shrink:0;accent-color:#4f6ef7}
+.task-text{flex:1;font-size:13px;color:var(--text2)}
+.task-text.done-text{text-decoration:line-through;color:var(--text4)}
+.task-del{background:none;border:none;color:var(--text5);cursor:pointer;font-size:14px;padding:0 4px;line-height:1;transition:color .15s}
+.task-del:hover{color:#ef4444}
+.task-group-label{font-size:10px;text-transform:uppercase;letter-spacing:.6px;font-weight:700;padding:10px 0 6px;color:var(--text4)}
+.task-group-label.overdue-lbl{color:#ef4444}
+.task-group-label.soon-lbl{color:#d97706}
+.overdue-badge{display:inline-block;background:rgba(239,68,68,.15);color:#ef4444;border-radius:8px;font-size:9px;font-weight:700;padding:1px 6px;margin-left:5px}
+.add-task-form{background:var(--scard-bg);border:1px solid var(--border3);border-radius:12px;padding:16px;margin-top:14px}
+.add-task-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+input.task-date{background:var(--aiin-bg);border:1px solid var(--border2);border-radius:8px;padding:7px 10px;color:var(--text);font-size:12px;outline:none;cursor:pointer;font-family:inherit}
+input.task-date:focus{border-color:#4f6ef7}
+
+/* WEEKLY DIGEST */
+.digest-overlay{position:fixed;inset:0;z-index:500;background:var(--bg);overflow-y:auto;padding:32px;display:none}
+.digest-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.digest-title{font-size:22px;font-weight:800;color:var(--text)}
+.digest-close{background:var(--bg3);border:1px solid var(--border2);color:var(--text2);width:36px;height:36px;border-radius:9px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.digest-close:hover{background:var(--border2);color:var(--text)}
+.digest-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1100px}
+.digest-card{background:var(--scard-bg);border:1px solid var(--border3);border-radius:14px;padding:20px;transition:background .25s}
+.digest-card.full{grid-column:1/-1}
+.digest-empty{font-size:13px;color:var(--text5);font-style:italic;padding:4px 0}
+.digest-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;cursor:pointer;transition:color .15s}
+.digest-row:last-child{border-bottom:none}
+.digest-row:hover{color:var(--text)}
+.digest-acct{font-weight:600;color:var(--text);flex:1}
+.digest-meta{font-size:11px;color:var(--text3)}
+.digest-urgent{color:#ef4444;font-weight:700;font-size:11px}
+
+/* CALL TRANSCRIPTS */
+.call-entry{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:8px}
+.call-date{font-size:10px;color:var(--text4);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.call-preview{font-size:12px;color:var(--text3);line-height:1.5}
+.call-summary{font-size:13px;color:var(--text2);line-height:1.6;padding:10px 0}
+.suggest-task{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;margin-bottom:6px}
+.suggest-task-text{flex:1;font-size:12px;color:var(--text2)}
+.suggest-task-due{font-size:11px;color:var(--text3)}
+textarea.transcript-in{width:100%;background:var(--cin-bg);border:1px solid var(--border2);border-radius:9px;padding:12px 14px;color:var(--text);font-size:13px;resize:vertical;min-height:120px;outline:none;font-family:inherit;line-height:1.5;transition:background .25s,border .25s}
+textarea.transcript-in:focus{border-color:#4f6ef7}
+
+/* HOME AI PANEL */
+.hai-btn{position:fixed;bottom:28px;right:28px;z-index:600;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#4f6ef7,#9f7aea);border:none;color:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 24px rgba(79,110,247,.45);transition:all .2s;display:flex;align-items:center;justify-content:center}
+.hai-btn:hover{transform:scale(1.08)}
+.hai-panel{position:fixed;bottom:94px;right:28px;z-index:600;width:430px;max-height:620px;background:var(--modal-bg);border:1px solid var(--border2);border-radius:16px;box-shadow:0 12px 50px rgba(0,0,0,.35);display:none;flex-direction:column;overflow:hidden;transition:background .25s,border .25s}
+.hai-panel.open{display:flex}
+.hai-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.hai-title{font-size:13px;font-weight:700;color:var(--text);flex:1}
+.hai-badge{font-size:10px;background:rgba(79,110,247,.12);color:#4f6ef7;padding:2px 8px;border-radius:10px;font-weight:600}
+.hai-close{background:none;border:none;color:var(--text4);cursor:pointer;font-size:20px;line-height:1;flex-shrink:0}
+.hai-msgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-height:160px}
+.hai-sq{padding:6px 14px 10px;display:flex;flex-wrap:wrap;gap:5px;flex-shrink:0;border-top:1px solid var(--border)}
+.hai-sq button{padding:4px 11px;background:var(--bg3);border:1px solid var(--border2);border-radius:16px;font-size:11px;color:var(--text3);cursor:pointer;white-space:nowrap;transition:all .15s}
+.hai-sq button:hover{background:var(--border2);color:var(--text2)}
+.hai-row{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--border);align-items:flex-end;flex-shrink:0}
+.hai-upload-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text3);width:34px;height:34px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;position:relative;overflow:hidden;transition:all .15s}
+.hai-upload-btn:hover{background:var(--border2)}
+.hai-upload-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.apply-update{display:inline-block;margin-top:8px;padding:5px 12px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);color:#059669;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s}
+.apply-update:hover{background:rgba(16,185,129,.2)}
+
+/* P1/P2 TRACKER */
+.case-row{background:var(--scard-bg);border:1px solid var(--border3);border-radius:10px;padding:12px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;transition:background .25s}
+.case-row.p1{border-left:3px solid #ef4444}
+.case-row.p2{border-left:3px solid #f59e0b}
+.case-badge{padding:3px 9px;border-radius:6px;font-size:10px;font-weight:800;flex-shrink:0;margin-top:1px}
+.case-badge.p1b{background:rgba(239,68,68,.15);color:#ef4444}
+.case-badge.p2b{background:rgba(245,158,11,.15);color:#d97706}
+.case-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.case-meta{font-size:11px;color:var(--text4);line-height:1.6}
+.slack-sent{display:inline-block;padding:1px 7px;background:rgba(16,185,129,.1);color:#059669;border-radius:6px;font-size:10px;font-weight:600;margin-left:6px}
+.slack-fail{display:inline-block;padding:1px 7px;background:rgba(239,68,68,.1);color:#dc2626;border-radius:6px;font-size:10px;font-weight:600;margin-left:6px}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="homeView">
+  <div class="topbar">
+    <div class="logo-mark">S</div>
+    <div><div class="logo-text">Sharan Dashboard</div><div class="logo-sub">Alka Mathew · Takeover · 24 Accounts</div></div>
+    <div class="topbar-mid">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" placeholder="Search accounts, industry…" oninput="doSearch(this.value)" id="searchInput">
+      </div>
+    </div>
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+    <button class="icon-btn" onclick="openSettings()" title="Settings">⚙</button>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi bl"><div class="kpi-label">Total Accounts</div><div class="kpi-val">24</div><div class="kpi-sub">CSM Takeover</div></div>
+    <div class="kpi gr"><div class="kpi-label">Total ARR</div><div class="kpi-val">~$5.7M</div><div class="kpi-sub">Across portfolio</div></div>
+    <div class="kpi rd"><div class="kpi-label">At-Risk ARR</div><div class="kpi-val">~$1.1M</div><div class="kpi-sub">3 critical accounts</div></div>
+    <div class="kpi am"><div class="kpi-label">Q4 2026 Renewals</div><div class="kpi-val">4</div><div class="kpi-sub">Close by Dec 31</div></div>
+    <div class="kpi pu"><div class="kpi-label">Expansion Pipeline</div><div class="kpi-val">$2.9M</div><div class="kpi-sub">Active opps</div></div>
+  </div>
+  <div class="filter-bar">
+    <span class="fl">Filter</span>
+    <button class="fpill f-all on" onclick="setFilter('all',this)">All 24</button>
+    <button class="fpill f-red" onclick="setFilter('red',this)">🔴 Critical · 4</button>
+    <button class="fpill f-amber" onclick="setFilter('amber',this)">🟡 Action Needed · 11</button>
+    <button class="fpill f-green" onclick="setFilter('green',this)">🟢 Stable · 9</button>
+  </div>
+  <div class="sheet-toolbar">
+    <span style="font-size:11px;color:var(--text4)" id="countLabel">Showing 24 accounts</span>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost" style="font-size:11px;padding:5px 14px" onclick="showDigest()">📋 This Week</button>
+      <button class="btn btn-ghost" style="font-size:11px;padding:5px 14px" onclick="exportCSV()">⬇ Export CSV</button>
+    </div>
+  </div>
+  <div class="sheet-wrap">
+    <table class="sheet" id="acctSheet">
+      <thead>
+        <tr>
+          <th onclick="sortBy('status',this)" style="width:36px;text-align:center"># <span class="sort-icon">▲</span></th>
+          <th onclick="sortBy('status',this)">Status <span class="sort-icon">▲</span></th>
+          <th onclick="sortBy('name',this)">Account Name <span class="sort-icon">▲</span></th>
+          <th onclick="sortBy('ind',this)">Industry <span class="sort-icon">▲</span></th>
+          <th onclick="sortBy('city',this)">Location <span class="sort-icon">▲</span></th>
+          <th onclick="sortBy('arr',this)">ARR <span class="sort-icon">▲</span></th>
+          <th onclick="sortBy('renewal',this)">Renewal <span class="sort-icon">▲</span></th>
+          <th onclick="sortBy('pipeline',this)">Pipeline <span class="sort-icon">▲</span></th>
+          <th style="cursor:default">Notes</th>
+          <th style="cursor:default;width:60px"></th>
+        </tr>
+      </thead>
+      <tbody id="acctTbody"></tbody>
+      <tfoot id="acctFoot"></tfoot>
+    </table>
+  </div>
+</div>
+
+<!-- DETAIL -->
+<div id="detailView">
+  <div class="detail-tb">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+    <div class="dt-info">
+      <div class="dt-name" id="d-name"></div>
+      <div class="dt-meta" id="d-meta"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+      <div class="d-arr" id="d-arr"></div>
+      <div id="d-spill"></div>
+      <div class="d-ren" id="d-ren"></div>
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn2" title="Toggle theme">🌙</button>
+      <button class="icon-btn" onclick="openSettings()">⚙</button>
+    </div>
+  </div>
+  <div class="tabs" id="tabsBar">
+    <button class="tab on" onclick="switchTab('overview',this)">Overview</button>
+    <button class="tab" onclick="switchTab('opps',this)">Opportunities</button>
+    <button class="tab" onclick="switchTab('journey',this)">Journey</button>
+    <button class="tab" id="tab-tasks" onclick="switchTab('tasks',this)">✅ Tasks</button>
+    <button class="tab" onclick="switchTab('calls',this)">📞 Calls</button>
+    <button class="tab" onclick="switchTab('support',this)">Support &amp; Activity</button>
+    <button class="tab" onclick="switchTab('comments',this)">💬 Comments</button>
+    <button class="tab" onclick="switchTab('ai',this)">🤖 AI Assistant</button>
+    <button class="tab" onclick="switchTab('usage',this)">📊 Usage Analytics</button>
+  </div>
+  <div class="tab-body">
+    <div class="pane on" id="pane-overview"></div>
+    <div class="pane" id="pane-opps"></div>
+    <div class="pane" id="pane-journey"></div>
+    <div class="pane" id="pane-tasks"></div>
+    <div class="pane" id="pane-calls"></div>
+    <div class="pane" id="pane-support"></div>
+    <div class="pane" id="pane-comments"></div>
+    <div class="pane" id="pane-ai"></div>
+    <div class="pane" id="pane-usage"></div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <h3>Settings</h3>
+    <div class="msub">Configure AI assistant. API key stored only in your browser.</div>
+    <div class="mgrp"><label>Anthropic API Key</label><input class="min" type="password" id="s-key" placeholder="sk-ant-…"></div>
+    <div class="mgrp"><label>API Endpoint</label><input class="min" type="text" id="s-ep" placeholder="https://api.anthropic.com/v1/messages"></div>
+    <div class="mgrp"><label>Model</label><input class="min" type="text" id="s-model" placeholder="claude-opus-4-5"></div>
+    <div class="mgrp"><label>Your Name (for comments)</label><input class="min" type="text" id="s-name" placeholder="e.g. Sharan"></div>
+    <div class="mgrp"><label>Slack Webhook URL (for P1/P2 alerts)</label><input class="min" type="text" id="s-slack" placeholder="https://hooks.slack.com/services/…"></div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeSettings()">Cancel</button>
+      <button class="btn btn-blue" onclick="saveSettings()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- WEEKLY DIGEST OVERLAY -->
+<div class="digest-overlay" id="digestView">
+  <div class="digest-header">
+    <div>
+      <div class="digest-title">📋 This Week</div>
+      <div style="font-size:12px;color:var(--text4);margin-top:3px" id="digestDate"></div>
+    </div>
+    <button class="digest-close" onclick="closeDigest()">×</button>
+  </div>
+  <div class="digest-grid" id="digestGrid"></div>
+</div>
+
+<!-- HOME AI PANEL -->
+<button class="hai-btn" onclick="toggleHAI()" id="haiBtnMain" title="Ask AI about any account">🤖</button>
+<div class="hai-panel" id="haiPanel">
+  <div class="hai-head">
+    <div style="font-size:18px">🤖</div>
+    <div class="hai-title">Portfolio AI</div>
+    <div class="hai-badge">24 Accounts</div>
+    <button class="hai-close" onclick="toggleHAI()">×</button>
+  </div>
+  <div class="hai-msgs" id="haiMsgs">
+    <div class="aimsg b"><div class="aiav bot">🤖</div><div class="aibubble">Hi Sharan! I know all 24 accounts in your portfolio. Ask me anything — renewal risks, account health, expansion opportunities — or drop in a screenshot of usage data and I'll extract the insights and offer to update the account.</div></div>
+  </div>
+  <div class="hai-sq" id="haiSQ">
+    <button onclick="sendHAI('Who needs attention this week?')">Who needs attention?</button>
+    <button onclick="sendHAI('List all Dec 2026 renewals and their status')">Dec 2026 renewals</button>
+    <button onclick="sendHAI('Which accounts have the highest expansion pipeline?')">Top pipeline</button>
+    <button onclick="sendHAI('Summarise all red/at-risk accounts')">At-risk summary</button>
+    <button onclick="sendHAI('What should I do first as a new CSM?')">What to do first</button>
+  </div>
+  <div class="hai-row">
+    <div class="hai-upload-btn" title="Upload screenshot for AI analysis">
+      📎<input type="file" accept="image/*" onchange="haiUpload(event)">
+    </div>
+    <textarea class="aiin" id="haiIn" placeholder="Ask anything about any account…" rows="1" onkeydown="haiKey(event)" style="min-height:38px"></textarea>
+    <button class="aisend" id="haiSend" onclick="sendHAI()">➤</button>
+  </div>
+</div>
+
+<script>
+var D = [
+  {id:"ford",name:"Ford Motor Credit Company LLC",ind:"Banking / Financial Services",city:"Dearborn, MI",arr:147950,renewal:"Dec 2026",status:"red",badge:"At-Risk",emoji:"🏦",
+   who:"Ford Motor Credit is the financial arm of Ford Motor Company, providing vehicle financing, leasing, and insurance for Ford and Lincoln dealers globally. 169,000 employees, ~$187B revenue.",
+   why:["Axon for data stewardship workflows across Ford Credit data estate","EDC (data catalog) — already churned in 2023","Governance and compliance reporting for financial data"],
+   useCase:"As the financial services arm of Ford, Ford Motor Credit manages millions of vehicle loans and lease records across dealer and consumer systems. They used Axon for data governance stewardship workflows and EDC for catalog — but EDC already churned and Axon users are no longer renewing. The product appears to be on the shelf with no active usage.",
+   journey:[{yr:"2022",txt:"Closed Won — IICS/EDC renewals for data governance programme",amt:"$201,600"},{yr:"2023",txt:"EDC subscription churned — no active usage",amt:""},{yr:"2026",txt:"Axon renewal flagged At-Risk — close as lost per AM",amt:"$0"},{yr:"2027",txt:"2027 Renewal initiated at reduced value",amt:"$72,318"}],
+   opps:[{n:"2026 Renewal — Axon",s:"At-Risk",a:0,d:"Dec 2026"},{n:"2027 Renewal",s:"Working",a:72318,d:"Sep 2027"}],
+   risk:"URGENT: Renewal marked dead Nov 25. Axon not in use, EDC already churned. ACV at risk ~$214K. Confirm churn or recovery path as first CSM action.",
+   support:"No support cases in last 6 months — consistent with product being on shelf.",
+   activity:["Nov 18-19: Call: No Answer x3 — customer not responding"]},
+
+  {id:"twitch",name:"Twitch Interactive, Inc.",ind:"Media & Entertainment",city:"San Francisco, CA",arr:340200,renewal:"Dec 2026",status:"red",badge:"50% Reduction",emoji:"🎮",
+   who:"Twitch is Amazon's live streaming platform for gaming and entertainment content — one of the largest streaming platforms globally. Data management at scale is critical for content recommendation, creator monetisation, and analytics.",
+   why:["IDMC IPU volume model for data management at streaming scale","Cloud-native data processing for large-scale streaming analytics","Prior peak ARR was $508K (2023) — reduced over time"],
+   useCase:"As a large-scale streaming platform managing massive volumes of viewer, creator, and content data, Twitch processes and integrates data across its platform using IDMC IPUs. The 50% reduction request suggests usage has not scaled to match licensed capacity.",
+   journey:[{yr:"2022",txt:"2023 Renewal — $508K ARR at peak",amt:"$508,451"},{yr:"2024",txt:"2024 Renewal — ARR reduced to $340K",amt:"$340,200"},{yr:"2026",txt:"Requested 50% scope reduction. AM flags further attrition risk.",amt:"$178,200"}],
+   opps:[{n:"2026 Renewal — IDMC 400 IPUs (50% reduction)",s:"Working",a:178200,d:"Dec 2026"}],
+   risk:"Customer came back Sep 2026 requesting 50% reduction from $340K to $178,200 target. AM flags potential for further attrition. Understand actual usage vs 400 licensed IPUs.",
+   support:"No support cases in last 6 months — may indicate low active usage.",
+   activity:["Nov 11: Connection Request sent via Sales Navigator"]},
+
+  {id:"golden1",name:"The Golden 1 Credit Union",ind:"Banking / Credit Union",city:"Sacramento, CA",arr:294107,renewal:"Migrating Out",status:"red",badge:"Churn Risk",emoji:"🏛",
+   who:"Golden 1 is California's largest credit union with ~$20B in assets and 1,292 employees. They handle member data, loan data, and financial transactions at scale.",
+   why:["IDMC for data integration across member financial data systems","Aug 2026: short-term bridge renewal specifically to complete Databricks migration"],
+   useCase:"As a large credit union, Golden 1 used Informatica IDMC to integrate member data, loan records, and financial transactions. With an announced migration to Databricks, their use of Informatica for ETL/ELT workloads is winding down.",
+   journey:[{yr:"2024",txt:"2024 IDMC Renewal — using ~61% capacity",amt:"$300,000"},{yr:"2025",txt:"2025 Renewal — partial churn, removed overage protection",amt:"$294,107"},{yr:"Aug 2026",txt:"Short-term bridge renewal to complete Databricks migration. Customer explicitly stated: migrating ETL pipelines to Databricks",amt:"$0"}],
+   opps:[{n:"No active renewal — bridge expired ~Oct 2026",s:"At-Risk",a:0,d:"-"}],
+   risk:"Customer explicitly stated they are migrating to Databricks. Bridge renewal expired ~Oct 2026. Confirm migration status. Explore if CDGC governance layer could coexist with Databricks.",
+   support:"No support cases in last 6 months — consistent with migration in progress.",
+   activity:["Nov 23: Call: No Answer — customer disengaging"]},
+
+  {id:"pcg",name:"Public Consulting Group, Inc.",ind:"Business Services / Government",city:"Boston, MA",arr:47745,renewal:"Jun 2027",status:"red",badge:"Will Not Renew",emoji:"🏛",
+   who:"Public Consulting Group is a management consultancy specialising in government and healthcare clients — state/local government, education, health and human services. 3,224 employees, $650M revenue.",
+   why:["IDMC (220 IPUs) for data integration across government programme data","MDM SaaS C360 B2B+B2C for master data management on public-sector client data","DaaS for address validation on government constituent records"],
+   useCase:"As a government-focused consultancy managing health, education, and social services data on behalf of state and local clients, PCG uses IDMC, MDM, and DaaS to manage constituent, benefits, and programme data for their government clients. 76% average IPU utilisation shows good adoption.",
+   journey:[{yr:"Legacy",txt:"IDMC + MDM + DaaS for government consulting data management",amt:""},{yr:"2027",txt:"Core renewal flagged Will Not Renew (Nov 17) — but $400K expansion opps suggest restructure not churn",amt:""},{yr:"2027",txt:"MDM ($200K Validate), IPU Governance ($100K), Health HDAP ($75K), B2B MDM ($25K) all active",amt:"$400K pipeline"}],
+   opps:[{n:"2027 Core Renewal",s:"At-Risk",a:0,d:"Jun 2027"},{n:"MDM — MIDYEAR PPL NB",s:"Validate",a:200000,d:"Jan 2027"},{n:"IPU Governance",s:"Qualified",a:100000,d:"Jun 2027"},{n:"Health HDAP (MDM+IICS)",s:"Qualified",a:75000,d:"Jun 2027"},{n:"MDM Record Move B2B",s:"Qualified",a:25000,d:"Jun 2027"}],
+   risk:"Core renewal flagged Will Not Renew but $400K expansions suggest restructure not churn. Understand what it means — contract restructure or true churn? Close MDM Validate ($200K) in Jan 2027 as priority.",
+   support:"No support cases in last 6 months.",
+   activity:["No recent tasks logged"]},
+
+  {id:"caterpillar",name:"Caterpillar Inc.",ind:"Manufacturing — Industrial",city:"Irving, TX",arr:86568,renewal:"Dec 2026",status:"amber",badge:"Final Neg",emoji:"🏗",
+   who:"Caterpillar is the world's largest manufacturer of construction and mining equipment. 118,000 employees, $67B revenue. Data integration is embedded in their supply chain (Blue Yonder) and digital products (CAT Digital).",
+   why:["PowerCenter for data integration via Blue Yonder supply chain platform","Blue Yonder ending PowerCenter support end of 2026 — forced modernisation window","Expanding to CDGC for data governance and MDM for CAT Digital P360"],
+   useCase:"As one of the world's largest industrial manufacturers, Caterpillar relies on data integration to connect their supply chain systems via Blue Yonder. With Blue Yonder ending PowerCenter support, they need to migrate to IDMC cloud. Additionally, CAT Digital is evaluating MDM for Product 360 and CDGC for data governance — a potential $1M+ expansion opportunity.",
+   journey:[{yr:"2019-2020",txt:"PowerCenter renewals via SHI — supply chain integration via Blue Yonder",amt:"~$416K/yr"},{yr:"2021",txt:"IICS Cloud added for expanded connectivity",amt:""},{yr:"2026",txt:"Blue Yonder ending PC support — PC2IDMC migration in Final Negotiation",amt:"$135,309"},{yr:"2026",txt:"CDGC and MDM SaaS P360 expansion opportunities open",amt:"$900K pipeline"}],
+   opps:[{n:"PC2IDMC Migration",s:"Final Negotiation",a:135309,d:"Dec 2026"},{n:"CDGC Expansion",s:"Validate",a:350000,d:"Jul 2027"},{n:"MDM SaaS — CAT Digital P360",s:"Qualified",a:550000,d:"Sep 2027"},{n:"2027 Renewal x2",s:"Initiated",a:280763,d:"Sep 2027"}],
+   risk:"PC2IDMC Final Negotiation must close Dec 2026 — Blue Yonder deadline drives urgency. Close mod deal first. Total pipeline potential ~$1.1M.",
+   support:"No support cases in last 6 months — PC infrastructure managed through Blue Yonder.",
+   activity:["Nov 20: Email: Re: Caterpillar Q3 data","Nov 17-19: Email: Re: Brian and Anam (multiple)"]},
+
+  {id:"nysomh",name:"New York State Office of Mental Health",ind:"Government / Healthcare",city:"Albany, NY",arr:293272,renewal:"Dec 2026",status:"amber",badge:"Final Neg",emoji:"🏥",
+   who:"NYS Office of Mental Health is a New York state agency overseeing psychiatric care, community mental health services, and behavioral health programmes across the state.",
+   why:["PowerCenter for core data integration across state health systems","DaaS for address verification on patient/client records","Modernising to IDMC for cloud flexibility and lower TCO","MDM evaluation underway ($312K) for patient master data"],
+   useCase:"As a large state mental health agency managing patient records, care coordination data, and program reporting across hundreds of facilities, OMH needs reliable data integration to connect health systems and validate addresses on patient/client files. Currently migrating from PowerCenter to IDMC cloud.",
+   journey:[{yr:"Legacy",txt:"Long-term PowerCenter customer for state health data integration",amt:""},{yr:"2024",txt:"Early IDMC renewal — cloud migration beginning. DaaS validations active.",amt:"$197,707"},{yr:"2026",txt:"PC2IDMC Final Negotiation open. Government bid posting expected.",amt:"$97,823"},{yr:"2027",txt:"PC renewal ($373K Working) and MDM expansion ($312K) pipeline",amt:"$686K"}],
+   opps:[{n:"PC2IDMC Migration",s:"Final Negotiation",a:97823,d:"Dec 2026"},{n:"PowerCenter 2027 Renewal",s:"Working",a:373897,d:"Feb 2027"},{n:"MDM Expansion",s:"Qualified",a:312864,d:"Oct 2027"}],
+   risk:"Government procurement delays are primary risk. PC renewal ($373K) in Feb 2027. Close mod deal first; position MDM as next expansion.",
+   support:"No support cases in last 6 months.",
+   activity:["Nov 25-26: Email: Re: Follow-Up — Hands-On Lab Preview Webinar","Nov 20: Please validate DaaS on Q-290953"]},
+
+  {id:"televisaunivision",name:"TelevisaUnivision Management Co.",ind:"Media & Entertainment",city:"New York, NY",arr:176106,renewal:"Dec 2026",status:"amber",badge:"Working",emoji:"📺",
+   who:"TelevisaUnivision is the largest Spanish-language media company in the world, formed from the merger of Televisa and Univision. They operate TV networks, streaming (ViX), and digital media.",
+   why:["Perpetual MDM and DQ for master data management across media operations","Customer Master MDM expansion for unified audience view ($250K)","Product 360 SaaS for content asset management ($300K)"],
+   useCase:"As the world's largest Spanish-language media company managing content rights, audience data, and advertising across TV, streaming, and digital channels, TelevisaUnivision uses Informatica MDM and DQ to govern and cleanse master data across their combined post-merger estate.",
+   journey:[{yr:"Legacy",txt:"Long-term Address Doctor DaaS customer",amt:""},{yr:"2020+",txt:"MDM and DQ perpetual licences added for media master data",amt:""},{yr:"2026",txt:"2026 Renewal Working ($181K). Customer pushed for discount — team held firm. ExA in internal approval.",amt:"$181,823"},{yr:"2027+",txt:"CMM $250K + P360 $300K expansion opportunities contingent on renewal close",amt:"$550K pipeline"}],
+   opps:[{n:"2026 Renewal — Perpetual MDM+DQ",s:"Working",a:181823,d:"Dec 2026"},{n:"Customer Master MDM",s:"Qualified",a:250000,d:"Jan 2027"},{n:"Product 360 SaaS",s:"Qualified",a:300000,d:"Apr 2027"}],
+   risk:"ExA in internal approval — customer pushed for discount but team held firm. Dec 2026 target. Confirm paperwork status immediately as new CSM.",
+   support:"No support cases in last 6 months.",
+   activity:["Nov 23: Renewal paperwork in customer internal approval process"]},
+
+  {id:"proquest",name:"ProQuest, LLC",ind:"Software / Information Services",city:"Ann Arbor, MI",arr:95476,renewal:"Dec 2026",status:"amber",badge:"PC Renewal",emoji:"📚",
+   who:"ProQuest is a global academic information services company providing academic databases, research tools, and library systems. Now part of Clarivate. They manage large volumes of academic content, citation data, and library records.",
+   why:["PowerCenter perpetual licence for core data integration across academic content systems","IICS for cloud connectivity","DaaS (Address Doctor) for subscriber/library address validation","Considering Mod 3.0 (PC to IDMC) but not yet committed"],
+   useCase:"As a global academic information services company, ProQuest integrates large volumes of research content, citation data, and library system records using PowerCenter. Data quality and address standardisation for their subscriber base is managed through DaaS.",
+   journey:[{yr:"Legacy",txt:"Long-term PowerCenter perpetual customer — academic data integration",amt:""},{yr:"2017-2024",txt:"Steady annual renewals growing from ~$40K to ~$300K",amt:""},{yr:"2026",txt:"PC Maintenance renewal Working ($296K). Customer requesting 2yr/3yr quotes. #LTSEngaged",amt:"$296,261"},{yr:"2027",txt:"IDMC renewal initiated ($95K). Mod 3.0 conversation possible.",amt:"$95,476"}],
+   opps:[{n:"2026 PC Maintenance Renewal (#LTSEngaged)",s:"Working",a:296261,d:"Dec 2026"},{n:"2027 IDMC Renewal",s:"Initiated",a:95476,d:"Dec 2027"}],
+   risk:"Low risk — customer is engaged and requesting multi-year quotes. Close renewal and use Mod 3.0 as next chapter.",
+   support:"No support cases in last 6 months.",
+   activity:["Nov 20: Renewals Desk Request + 2yr/3yr quote requested"]},
+
+  {id:"donaldson",name:"Donaldson Company, Inc.",ind:"Manufacturing — Industrial",city:"Minneapolis, MN",arr:300951,renewal:"2028",status:"amber",badge:"$500K Expansion",emoji:"⚙️",
+   who:"Donaldson Company is a global manufacturer of filtration systems for industrial equipment, engines, and clean environments. 15,500 employees, $3.9B revenue.",
+   why:["IDMC for cloud data integration across manufacturing operations","MDM + CDGC expansion for data governance","Competing vs Snowflake/Databricks native cataloging — positioned as agnostic enterprise catalog"],
+   useCase:"As a global filtration manufacturer, Donaldson manages complex product, supplier, and equipment data across global operations. They use IDMC for data integration and are evaluating MDM + CDGC for a unified data governance layer.",
+   journey:[{yr:"2023",txt:"IDMC initial renewal",amt:"$143,637"},{yr:"2025",txt:"2025 Renewal — growing IDMC footprint",amt:"$300,951"},{yr:"2026",txt:"MDM+CDGC Expansion Qualified for Dec 2026. Snowflake/Databricks competition.",amt:"$500,000"}],
+   opps:[{n:"MDM + CDGC Expansion",s:"Qualified",a:500000,d:"Dec 2026"},{n:"2028 Renewal",s:"Initiated",a:300951,d:"Sep 2028"}],
+   risk:"$500K expansion in Qualified — Snowflake/Databricks are named competition. Contact issue (Heather not responding). Reinforce vendor-agnostic positioning.",
+   support:"No support cases in last 6 months.",
+   activity:["Nov 19: Email: Re: Heather (not connecting)","Nov 2026: Call: No Answer x3"]},
+
+  {id:"msci",name:"MSCI Inc.",ind:"Business Services / Financial Data",city:"New York, NY",arr:337189,renewal:"2028",status:"amber",badge:"$390K Q4",emoji:"📈",
+   who:"MSCI Inc. is a leading provider of investment decision support tools — including global equity indices (MSCI World), ESG ratings, real estate analytics, and risk models. 6,295 employees, $3.1B revenue.",
+   why:["IDMC for data integration across financial analytics platforms","MDM Add-On in qualification ($290K) — financial master data","CDGC in Identify stage ($100K) — data cataloging for investment data"],
+   useCase:"As a global provider of investment indices and analytics, MSCI manages vast amounts of financial security data, ESG ratings, and real estate analytics. They use IDMC for integration and are expanding to MDM for financial master data and CDGC for catalog and lineage.",
+   journey:[{yr:"2023-2024",txt:"IDMC renewals — growing financial data management use",amt:""},{yr:"2026",txt:"MDM Add-On Q4 Amend ($290K Qualified). CDGC in Identify ($100K). AWS re:Invent meeting set.",amt:"$390K pipeline"},{yr:"2028",txt:"2028 Renewal initiated",amt:"$337,189"}],
+   opps:[{n:"MDM Add-On Q4 Amend",s:"Qualified",a:290000,d:"Dec 2026"},{n:"CDGC",s:"Identify",a:100000,d:"Feb 2027"},{n:"2028 Renewal",s:"Initiated",a:337189,d:"Sep 2028"}],
+   risk:"Healthy account with active expansion. Close MDM Q4 amend Dec 2026. AWS re:Invent meeting is a good window for CDGC conversation.",
+   support:"No support cases in last 6 months.",
+   activity:["Nov 25: Email: Re: 15 min at re:Invent?","Nov 23: Email: 15 min at re:Invent?"]},
+
+  {id:"crowncastle",name:"Crown Castle USA, Inc.",ind:"Telecommunications",city:"Canonsburg, PA",arr:323888,renewal:"Mar 2027",status:"amber",badge:"Usage Dropping",emoji:"📡",
+   who:"Crown Castle is the largest provider of shared wireless infrastructure in the US — ~40,000 cell towers, ~115,000 small cells, 85,000 route miles of fiber. 4,000 employees, $4.3B revenue.",
+   why:["IDMC for data integration across tower, fiber, and cell infrastructure asset management","Cloud-native platform for managing lease, tenant, and asset data at scale"],
+   useCase:"As America's largest cell tower and fiber infrastructure company, Crown Castle manages complex asset, lease, and tenant data across tens of thousands of sites. They use IDMC to integrate this data across tower management, billing, and operations systems. Usage has dropped over recent months — a risk flag.",
+   journey:[{yr:"2022",txt:"Multiple IDMC renewals and expansions",amt:"~$226K"},{yr:"2024",txt:"IDMC renewal",amt:"$323,888"},{yr:"2026",txt:"2027 Renewal Working ($323K). Usage dropped over recent months.",amt:"$323,888"}],
+   opps:[{n:"2027 Renewal — IDMC",s:"Working",a:323888,d:"Mar 2027"}],
+   risk:"Usage has dropped over recent months. $323K renewal Working for Mar 2027. Priority: schedule usage review call with Siva (technical contact). AWS re:Invent meeting in progress.",
+   support:"No support cases in last 6 months — consistent with reported usage drop.",
+   activity:["Nov 18: Email: Re: Siva, for AWS re:Invent 26","Nov 13: Email: Informatica Intro","Nov 05: Email: Siva for AWS re:Invent 26"]},
+
+  {id:"pseg",name:"Public Service Enterprise Group (PSEG)",ind:"Energy / Utilities",city:"Newark, NJ",arr:140400,renewal:"2027",status:"amber",badge:"PC Maintenance",emoji:"⚡",
+   who:"PSEG is a major energy and utility company serving New Jersey and Long Island — providing electricity and gas to ~3.8M customers. 13,189 employees, $12.2B revenue.",
+   why:["PowerCenter for data integration across utility operations, grid management, and customer billing","DaaS evaluation for customer address validation ($25K)"],
+   useCase:"As a major utility company managing electricity and gas for millions of customers, PSEG uses PowerCenter to integrate grid management, customer billing, and regulatory reporting data.",
+   journey:[{yr:"2020",txt:"Multiple large IDMC + PC renewals",amt:"~$338K"},{yr:"2025",txt:"PC v9.x maintenance renewals",amt:"$140,400"},{yr:"2027",txt:"DaaS Validate ($25K). PC renewal cycle upcoming.",amt:""}],
+   opps:[{n:"DaaS Expansion",s:"Validate",a:25000,d:"Mar 2027"}],
+   risk:"Contact data issues (wrong numbers dialled). Correct contact info and schedule intro call. DaaS Validate to progress.",
+   support:"No support cases in last 6 months.",
+   activity:["Nov 18: Call: Wrong Number","Nov 6: Call: No Answer","Nov 2: Reply: Re: Supporting PSEG"]},
+
+  {id:"seaboard",name:"Seaboard Corporation",ind:"Agribusiness / Shipping",city:"Merriam, KS",arr:197863,renewal:"Sep 2027",status:"amber",badge:"Expansion Active",emoji:"🌽",
+   who:"Seaboard Corporation is a diversified conglomerate with operations in pork production, ocean shipping, sugar, and power generation across the Americas and Africa. $9.7B revenue.",
+   why:["IDMC for data integration across diverse agribusiness and shipping operations across global geographies","IPU expansion for a data lake use case signals growing adoption"],
+   useCase:"As a diversified conglomerate with global agricultural and shipping operations, Seaboard uses IDMC to connect data across business units and geographies. IPU expansion for a data lake use case signals growing adoption.",
+   journey:[{yr:"2021-2022",txt:"Multiple IDMC renewals",amt:"~$88K"},{yr:"2027",txt:"IPU Expansion for Data Lake (Validate $120K)",amt:"$120,000"},{yr:"2027-2028",txt:"Renewals initiated",amt:"$197,863"}],
+   opps:[{n:"IPU Expansion — Data Lake",s:"Validate",a:120000,d:"May 2027"},{n:"2028 Renewal",s:"Initiated",a:197863,d:"Sep 2028"}],
+   risk:"IPU expansion for data lake use case in Validate — good adoption signal. Renewals stable.",
+   support:"No support cases in last 6 months.",
+   activity:["No recent tasks logged"]},
+
+  {id:"nextgen",name:"NextGen Healthcare, Inc.",ind:"Software / Healthcare",city:"Fredericksburg, VA",arr:179182,renewal:"Jun 2027",status:"amber",badge:"Pilot Renewal",emoji:"🏥",
+   who:"NextGen Healthcare provides EHR (Electronic Health Records) software and practice management solutions for ambulatory healthcare. 19,054 employees, $5B revenue.",
+   why:["IDMC for data integration connecting clinical, financial, and practice management data","CDGC + MDM Pilot added in 2025 for data governance expansion"],
+   useCase:"As a healthcare software company managing EHR and practice management data for thousands of ambulatory providers, NextGen uses IDMC for data integration and is piloting CDGC and MDM for data governance.",
+   journey:[{yr:"2025",txt:"2025 Renewal + CDGC IPU Upsell + MDM Pilot",amt:"$179,182"},{yr:"2027",txt:"2027 Renewal ($182K) + CDGC/MDM pilot renewal ($103K) both Working",amt:"$285,897"}],
+   opps:[{n:"2027 Renewal",s:"Working",a:182169,d:"Jun 2027"},{n:"2027 CDGC IPU + MDM Pilot",s:"Working",a:103728,d:"Jun 2027"}],
+   risk:"Healthy account with product expansion. Ensure pilot delivers value before renewal cycle hardens.",
+   support:"No support cases in last 6 months.",
+   activity:["No recent tasks logged"]},
+
+  {id:"appfolio",name:"AppFolio, Inc.",ind:"Software / Real Estate",city:"Santa Barbara, CA",arr:35100,renewal:"Sep 2027",status:"amber",badge:"$150K Expansion",emoji:"🏠",
+   who:"AppFolio provides cloud-based property management and real estate software for residential and commercial property managers. 1,702 employees, $951M revenue.",
+   why:["DaaS (email verification + hygiene) for property manager and tenant contact data quality","Data Classification expansion in qualification ($150K)"],
+   useCase:"As a real estate software company managing property manager and tenant contact data, AppFolio uses Informatica DaaS for email verification and hygiene across their platform users. Data Classification expansion would extend governance into their data estate.",
+   journey:[{yr:"2017-2024",txt:"Long-term DaaS customer — email verification and hygiene",amt:"~$1.7-35K/yr"},{yr:"2027",txt:"Data Classification Qualified $150K. Renewals initiated.",amt:"$150K expansion"}],
+   opps:[{n:"Data Classification",s:"Qualified",a:150000,d:"Jan 2027"},{n:"2027 DaaS Renewal",s:"Initiated",a:24883,d:"Sep 2027"},{n:"2027 Renewal",s:"Initiated",a:35100,d:"Oct 2027"}],
+   risk:"Small ARR ($35K) but $150K expansion in Qualified. Close Data Classification to significantly grow account.",
+   support:"No support cases in last 6 months.",
+   activity:["No recent tasks logged"]},
+
+  {id:"americanbank",name:"American National Bank",ind:"Banking",city:"Omaha, NE",arr:57427,renewal:"TBD",status:"amber",badge:"Unknown Renewal",emoji:"🏦",
+   who:"American National Bank is a regional bank based in Omaha, Nebraska providing personal and commercial banking services.",
+   why:["IDMC for data integration across banking operations and customer data systems"],
+   useCase:"As a regional bank, American National Bank uses IDMC to integrate banking transaction and customer data across their core systems.",
+   journey:[{yr:"Legacy",txt:"IDMC customer — steady renewals",amt:"$57,427"},{yr:"2026",txt:"No active renewal opportunity — renewal timeline unknown",amt:""}],
+   opps:[{n:"No active renewal opportunity",s:"Identify",a:0,d:"TBD"}],
+   risk:"No active renewal opp. First priority: establish contact and understand renewal timeline. Unknown risk level.",
+   support:"No support cases in last 6 months.",
+   activity:["No recent tasks logged"]},
+
+  {id:"oracle",name:"Oracle Corporation",ind:"Software & Technology",city:"Austin, TX",arr:748564,renewal:"Mar 2028",status:"green",badge:"Stable",emoji:"☁️",
+   who:"Oracle Corporation is a global enterprise software and cloud technology company — ERP, database, cloud infrastructure, and applications. 141,000 employees, $67B revenue. Oracle uses Informatica internally and through OEM arrangements.",
+   why:["IICS for data integration within Oracle product suite","OEM arrangement for Informatica capabilities embedded in Oracle products","Highest ARR account at $748K"],
+   useCase:"Oracle uses Informatica IICS and OEM capabilities internally and within their product offerings for data integration. As the highest-ARR account in the portfolio, maintaining relationship health and understanding usage is critical.",
+   journey:[{yr:"2023",txt:"Multiple renewals — IICS + OEM",amt:"~$298K"},{yr:"2024",txt:"Combined renewal",amt:"$313,025"},{yr:"2026",txt:"Latest renewal",amt:"$748,564"},{yr:"2028",txt:"2028 Renewal initiated",amt:"$374,282"}],
+   opps:[{n:"2028 Renewal",s:"Initiated",a:374282,d:"Mar 2028"}],
+   risk:"No immediate risk — renewal not until Mar 2028. Highest ARR account. Priority: establish relationships with new stakeholders.",
+   support:"No support cases in last 6 months.",
+   activity:["No recent tasks logged"]},
+
+  {id:"meritor",name:"Meritor, Inc.",ind:"Automotive",city:"Troy, MI",arr:207022,renewal:"Dec 2027",status:"green",badge:"Stable",emoji:"🚛",
+   who:"Meritor is a global supplier of drivetrain, mobility, braking and aftermarket solutions for commercial vehicles. 67,400 employees, $33.7B revenue (Cummins parent).",
+   why:["IDMC for data integration across automotive manufacturing and supply chain systems"],
+   useCase:"As a global automotive supplier, Meritor uses IDMC to integrate manufacturing, supply chain, and aftermarket data across their operations.",
+   journey:[{yr:"2021",txt:"IDMC renewal",amt:"$193,478"},{yr:"2024",txt:"IDMC renewal",amt:"$207,022"},{yr:"2027",txt:"2027 Renewal initiated",amt:"$269,032"}],
+   opps:[{n:"2027 Renewal",s:"Initiated",a:269032,d:"Dec 2027"}],
+   risk:"Stable account. No active risk. Establish intro contact — no recent tasks logged.",
+   support:"No support cases in last 6 months.",
+   activity:["No recent tasks logged"]},
+
+  {id:"concentrix",name:"Concentrix Solutions Corporation",ind:"BPO / Software Services",city:"Pittsford, NY",arr:257153,renewal:"Jan 2028",status:"green",badge:"Stable",emoji:"🌐",
+   who:"Concentrix is a global business services company providing customer experience management, analytics, and digital transformation services. 455,000 employees, $9.8B revenue.",
+   why:["IDMC for data integration across global BPO and analytics operations"],
+   useCase:"As a global BPO and CX company, Concentrix uses IDMC to integrate customer data, analytics, and operational data across their global delivery centres.",
+   journey:[{yr:"2026",txt:"IDMC renewal",amt:"$257,153"},{yr:"2028",txt:"2028 Renewal initiated",amt:"$257,153"}],
+   opps:[{n:"2028 Renewal",s:"Initiated",a:257153,d:"Jan 2028"}],
+   risk:"No active risk — renewal Jan 2028. Last call unanswered Oct 2026. Establish contact as priority intro action.",
+   support:"No support cases in last 6 months.",
+   activity:["Oct 30: Call: No Answer"]},
+
+  {id:"brinks",name:"The Brinks Company",ind:"Transportation / Security",city:"Richmond, VA",arr:345387,renewal:"Dec 2027",status:"green",badge:"Stable",emoji:"🛡️",
+   who:"Brinks is the world's largest secure logistics company — cash management, armored transport, digital retail solutions. 65,400 employees, $5.3B revenue.",
+   why:["IDMC (900 IPUs, usage ~600) for logistics and operations data integration","MDM SaaS for master data management of physical assets, routes, and entities"],
+   useCase:"As a global secure logistics company managing cash-in-transit routes, armored vehicles, and retail security operations, Brinks uses IDMC for data integration and MDM for entity master data across their global operations.",
+   journey:[{yr:"2023",txt:"Renewal + MDM SaaS add",amt:"$317,500"},{yr:"2024",txt:"MDM SaaS expansion (Any Domain)",amt:"$244,261"},{yr:"2025",txt:"Rescue renewal — 900 IPUs, avg usage ~600",amt:"$345,387"},{yr:"2027",txt:"2027 Renewal initiated",amt:"$345,387"}],
+   opps:[{n:"2027 Renewal",s:"Initiated",a:345387,d:"Dec 2027"}],
+   risk:"Stable. Rescue renewal closed 2025 — relationship is positive. 900 licensed IPUs with avg usage ~600 (67%). No active risk.",
+   support:"No support cases in last 6 months.",
+   activity:["No recent tasks logged"]},
+
+  {id:"netjets",name:"NetJets Aviation, Inc.",ind:"Transportation / Aviation",city:"Columbus, OH",arr:335606,renewal:"Sep 2027",status:"green",badge:"Just Renewed",emoji:"✈️",
+   who:"NetJets is the world's largest private aviation company — fractional aircraft ownership and charter services. 6,157 employees, $157M revenue (Berkshire Hathaway subsidiary).",
+   why:["IDMC for data integration across aviation operations, flight scheduling, and fractional ownership data management"],
+   useCase:"As a global private aviation company managing fractional ownership, flight scheduling, and aircraft operations data, NetJets uses IDMC to integrate operational and customer data across their aviation management systems.",
+   journey:[{yr:"2023",txt:"IDMC renewal",amt:"$445,656"},{yr:"Sep 2026",txt:"2026 Renewal closed — just renewed",amt:"$335,606"},{yr:"2027",txt:"2027 Renewal already initiated",amt:"$337,244"}],
+   opps:[{n:"2027 Renewal",s:"Initiated",a:337244,d:"Sep 2027"}],
+   risk:"Just renewed Sep 2026 — lowest near-term risk. 2027 renewal already initiated at $337K.",
+   support:"No support cases in last 6 months.",
+   activity:["No recent tasks logged"]},
+
+  {id:"apextool",name:"Apex Tool Group, LLC",ind:"CPG / Manufacturing",city:"Sparks Glencoe, MD",arr:344316,renewal:"Nov 2027",status:"green",badge:"Stable",emoji:"🔧",
+   who:"Apex Tool Group is a global manufacturer of hand and power tools, electronic assembly tools, and specialty industrial tools. 65,320 employees, $3.3B revenue.",
+   why:["IDMC for data integration across global manufacturing and tool distribution operations"],
+   useCase:"As a global tool manufacturer, Apex Tool uses IDMC to integrate manufacturing, supply chain, and distribution data across their worldwide operations.",
+   journey:[{yr:"2024",txt:"IDMC renewal",amt:"$282,420"},{yr:"2025",txt:"IDMC expansion + renewal",amt:"$344,316"},{yr:"2027",txt:"2027 Renewal initiated. IPU usage check pending with David Osterberg.",amt:"$344,316"}],
+   opps:[{n:"2027 Renewal",s:"Initiated",a:344316,d:"Nov 2027"}],
+   risk:"Stable. IPU usage review recommended (task logged Nov 9 with David Osterberg). No active risk.",
+   support:"No support cases in last 6 months.",
+   activity:["Nov 24: Call: No Answer","Nov 9: IPU usage check task with David Osterberg"]},
+
+  {id:"surescripts",name:"Surescripts, LLC",ind:"Healthcare / Pharmacy",city:"Arlington, VA",arr:43932,renewal:"Sep 2028",status:"green",badge:"Stable",emoji:"💊",
+   who:"Surescripts operates the nation's largest electronic prescribing network connecting pharmacies, prescribers, and healthcare organisations. 191 employees, $46M revenue.",
+   why:["IICS for data integration across the prescription network — connecting pharmacies, prescribers, and payers"],
+   useCase:"As the nation's largest e-prescribing network, Surescripts uses IICS to integrate prescription data across healthcare stakeholders.",
+   journey:[{yr:"2017-2024",txt:"Long-term IICS customer — steady small renewals",amt:"~$9-44K/yr"},{yr:"2028",txt:"2028 Renewal initiated",amt:"$43,932"}],
+   opps:[{n:"2028 Renewal",s:"Initiated",a:43932,d:"Sep 2028"}],
+   risk:"Low touch, stable. Small ARR. No action needed until 2028 renewal cycle.",
+   support:"No support cases in last 6 months.",
+   activity:["No recent tasks logged"]},
+
+  {id:"marylandhbe",name:"Maryland Health Benefit Exchange",ind:"Government / Healthcare",city:"Baltimore, MD",arr:112613,renewal:"Jul 2027",status:"green",badge:"Stable",emoji:"🏥",
+   who:"Maryland Health Benefit Exchange is the state agency managing Maryland's health insurance marketplace under the ACA. 60 employees, $6.8M revenue.",
+   why:["IDMC for data integration across state health insurance enrollment, eligibility, and benefits data systems"],
+   useCase:"As a state health insurance marketplace, Maryland HBE uses IDMC to integrate enrollment, eligibility, and benefits data across state health systems.",
+   journey:[{yr:"2021-2023",txt:"Annual IDMC renewals",amt:"~$157-163K"},{yr:"2026",txt:"Sublicense renewal via CAR",amt:"$112,613"},{yr:"2027",txt:"Two renewals initiated ($112K + $224K)",amt:"$337,288"}],
+   opps:[{n:"2027 Renewal A",s:"Initiated",a:112613,d:"Jul 2027"},{n:"2027 Renewal B",s:"Initiated",a:224675,d:"Jul 2027"}],
+   risk:"Stable government customer. Two renewals initiated for Jul 2027 totalling ~$337K — higher than current ARR, positive sign.",
+   support:"No support cases in last 6 months.",
+   activity:["No recent tasks logged"]}
+];
+
+// ── THEME ──
+var isDark = localStorage.getItem("csm_theme") !== "light";
+function applyTheme(){
+  document.body.className = isDark ? "" : "light";
+  var icon = isDark ? "🌙" : "☀️";
+  var b1 = document.getElementById("themeBtn");
+  var b2 = document.getElementById("themeBtn2");
+  if(b1) b1.textContent = icon;
+  if(b2) b2.textContent = icon;
+  localStorage.setItem("csm_theme", isDark ? "dark" : "light");
+}
+function toggleTheme(){ isDark = !isDark; applyTheme(); }
+
+// ── STATE ──
+var cur = null, filt = "all", srch = "";
+var chatHist = {};
+var comments = JSON.parse(localStorage.getItem("csm_comments") || "{}");
+var cfg = {
+  key:          localStorage.getItem("csm_key")   || "",
+  ep:           localStorage.getItem("csm_ep")    || "https://api.anthropic.com/v1/messages",
+  model:        localStorage.getItem("csm_model") || "claude-opus-4-5",
+  name:         localStorage.getItem("csm_name")  || "You",
+  slackWebhook: localStorage.getItem("csm_slack") || ""
+};
+
+// ── HELPERS ──
+function g(id){ return document.getElementById(id); }
+function fmt(n){ return n > 0 ? "$" + n.toLocaleString() : "—"; }
+function scCls(s){
+  var m = {
+    "Closed Won":"sc-won","Final Negotiation":"sc-neg","Working":"sc-work",
+    "Qualified":"sc-qual","Validate":"sc-val","Initiated":"sc-init",
+    "Identify":"sc-id","At-Risk":"sc-risk","Closed Lost":"sc-lost"
+  };
+  return m[s] || "sc-id";
+}
+
+// ── TABLE ──
+var sortCol = "status", sortAsc = true;
+var statusOrder = {red:0, amber:1, green:2};
+
+function pipTotal(a){
+  return a.opps.reduce(function(s,o){ return s + (o.a || 0); }, 0);
+}
+function fmtRenewal(r){
+  var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  for(var i=0;i<months.length;i++){
+    if(r.indexOf(months[i])>-1){
+      var yr=parseInt(r.replace(/[^0-9]/g,""))||2027;
+      return "1 "+months[i]+" "+yr;
+    }
+  }
+  return r;
+}
+function daysToRenewal(r){
+  var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  for(var i=0;i<months.length;i++){
+    if(r.indexOf(months[i])>-1){
+      var yr=parseInt(r.replace(/[^0-9]/g,""))||2027;
+      return (new Date(yr,i,1)-new Date())/(1000*60*60*24);
+    }
+  }
+  return Infinity;
+}
+
+function renewalUrgency(r){
+  var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  for(var i = 0; i < months.length; i++){
+    if(r.indexOf(months[i]) > -1){
+      var yr = parseInt(r.replace(/[^0-9]/g,"")) || 2027;
+      var diff = (new Date(yr, i, 1) - new Date()) / (1000*60*60*24);
+      if(diff < 60) return "color:#ef4444;font-weight:700";
+      if(diff < 120) return "color:#f59e0b;font-weight:600";
+    }
+  }
+  return "";
+}
+
+function renderGrid(){
+  var list = D.filter(function(a){
+    var ms = !srch
+      || a.name.toLowerCase().indexOf(srch) > -1
+      || a.ind.toLowerCase().indexOf(srch) > -1
+      || a.city.toLowerCase().indexOf(srch) > -1;
+    var mf = filt === "all" || a.status === filt;
+    return ms && mf;
+  });
+
+  list.sort(function(x, y){
+    var xv, yv;
+    if(sortCol === "status"){      xv = statusOrder[x.status]||0; yv = statusOrder[y.status]||0; }
+    else if(sortCol === "arr"){    xv = x.arr; yv = y.arr; }
+    else if(sortCol === "pipeline"){ xv = pipTotal(x); yv = pipTotal(y); }
+    else if(sortCol === "opps"){   xv = x.opps.length; yv = y.opps.length; }
+    else { xv = (x[sortCol]||"").toString().toLowerCase(); yv = (y[sortCol]||"").toString().toLowerCase(); }
+    if(xv < yv) return sortAsc ? -1 : 1;
+    if(xv > yv) return sortAsc ? 1 : -1;
+    return 0;
+  });
+
+  var cl = g("countLabel");
+  if(cl) cl.textContent = "Showing " + list.length + " of " + D.length + " accounts";
+
+  var totalArr = 0, totalPip = 0;
+  var rows = "";
+  for(var i = 0; i < list.length; i++){
+    var a = list[i];
+    var pip = pipTotal(a);
+    totalArr += a.arr;
+    totalPip += pip;
+    var sc = a.status.charAt(0);
+    var renStyle = renewalUrgency(a.renewal);
+    var cmtCount = (comments[a.id] || []).length;
+    var overdueTasks = getTasks(a.id).filter(function(t){ return !t.done && t.dueDate && new Date(t.dueDate) < new Date(); });
+    var notesCell = "";
+    if(overdueTasks.length > 0) notesCell += "<span class='overdue-badge'>⚠ " + overdueTasks.length + " overdue</span> ";
+    if(cmtCount > 0) notesCell += "<span class='cmt-pill'>" + cmtCount + "</span>";
+    if(!notesCell) notesCell = "<span style='color:var(--text5);font-size:11px'>—</span>";
+    rows += "<tr class='row-" + a.status + "' onclick='openDetail(\"" + a.id + "\")'>";
+    rows += "<td style='color:var(--text5);font-size:11px;text-align:center'>" + (i+1) + "</td>";
+    rows += "<td><span class='sdot " + sc + "'></span><span class='spill " + sc + "'>" + a.badge + "</span></td>";
+    rows += "<td><span class='cell-name'>" + a.emoji + " " + a.name + "</span></td>";
+    rows += "<td><span style='font-size:11px;color:var(--text3)'>" + a.ind + "</span></td>";
+    rows += "<td class='cell-city'>" + a.city + "</td>";
+    rows += "<td class='cell-arr'>" + fmt(a.arr) + "</td>";
+    rows += "<td class='cell-ren'" + (renStyle ? " style='" + renStyle + "'" : "") + ">" + fmtRenewal(a.renewal) + "</td>";
+    rows += "<td class='cell-pip'>" + (pip > 0 ? fmt(pip) : "<span style='color:var(--text5)'>—</span>") + "</td>";
+    rows += "<td>" + notesCell + "</td>";
+    rows += "<td><span class='view-link'>Open →</span></td>";
+    rows += "</tr>";
+  }
+  g("acctTbody").innerHTML = rows;
+
+  g("acctFoot").innerHTML = "<tr>" +
+    "<td colspan='2' style='font-size:10px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;color:var(--text4)'>TOTAL (" + list.length + ")</td>" +
+    "<td></td><td></td><td></td>" +
+    "<td style='font-weight:800;color:#4f6ef7'>" + fmt(totalArr) + "</td>" +
+    "<td></td>" +
+    "<td style='font-weight:800;color:#059669'>" + (totalPip > 0 ? fmt(totalPip) : "—") + "</td>" +
+    "<td colspan='2'></td>" +
+    "</tr>";
+}
+
+function sortBy(col, th){
+  if(sortCol === col){ sortAsc = !sortAsc; }
+  else { sortCol = col; sortAsc = true; }
+  var ths = document.querySelectorAll(".sheet thead th");
+  for(var i = 0; i < ths.length; i++){
+    ths[i].classList.remove("sorted");
+    var si = ths[i].querySelector(".sort-icon");
+    if(si) si.textContent = "▲";
+  }
+  th.classList.add("sorted");
+  var si2 = th.querySelector(".sort-icon");
+  if(si2) si2.textContent = sortAsc ? "▲" : "▼";
+  renderGrid();
+}
+
+function exportCSV(){
+  var rows = [["#","Status","Account","Industry","Location","ARR","Renewal","Pipeline","Opps"]];
+  for(var i = 0; i < D.length; i++){
+    var a = D[i];
+    rows.push([i+1, a.badge, a.name, a.ind, a.city, a.arr, a.renewal, pipTotal(a), a.opps.length]);
+  }
+  var csv = rows.map(function(r){
+    return r.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(",");
+  }).join("\n");
+  var blob = new Blob([csv], {type:"text/csv"});
+  var url = URL.createObjectURL(blob);
+  var el = document.createElement("a");
+  el.href = url; el.download = "sharan_dashboard.csv"; el.click();
+  URL.revokeObjectURL(url);
+}
+
+function doSearch(v){ srch = v.toLowerCase(); renderGrid(); }
+function setFilter(f, btn){
+  filt = f;
+  var pills = document.querySelectorAll(".fpill");
+  for(var i = 0; i < pills.length; i++) pills[i].classList.remove("on");
+  btn.classList.add("on");
+  renderGrid();
+}
+
+// ── DETAIL ──
+function openDetail(id){
+  for(var i = 0; i < D.length; i++){ if(D[i].id === id){ cur = D[i]; break; } }
+  g("homeView").style.display = "none";
+  g("detailView").style.display = "block";
+  g("d-name").textContent = cur.name;
+  g("d-arr").textContent = fmt(cur.arr);
+  g("d-spill").innerHTML = "<span class='spill " + cur.status.charAt(0) + "' style='font-size:12px'>" + cur.badge + "</span>";
+  g("d-ren").innerHTML = "<div class='d-ren-l'>Renewal</div><div class='d-ren-v'>" + cur.renewal + "</div>";
+  g("d-meta").innerHTML =
+    "<span style='font-size:11px;background:var(--bg3);padding:2px 10px;border-radius:6px;color:var(--text3);border:1px solid var(--border2)'>" + cur.ind + "</span>" +
+    "<span style='font-size:11px;color:var(--text4)'>" + cur.city + "</span>";
+  var tabs = document.querySelectorAll(".tab");
+  var panes = document.querySelectorAll(".pane");
+  for(var i = 0; i < tabs.length; i++) tabs[i].className = "tab" + (i===0 ? " on" : "");
+  for(var i = 0; i < panes.length; i++) panes[i].className = "pane" + (i===0 ? " on" : "");
+  renderPane("overview");
+  window.scrollTo(0, 0);
+}
+
+function goHome(){
+  g("detailView").style.display = "none";
+  g("homeView").style.display = "block";
+}
+
+function switchTab(id, btn){
+  var tabs = document.querySelectorAll(".tab");
+  for(var i = 0; i < tabs.length; i++) tabs[i].className = "tab";
+  btn.className = "tab on";
+  var panes = document.querySelectorAll(".pane");
+  for(var i = 0; i < panes.length; i++) panes[i].className = "pane";
+  g("pane-" + id).className = "pane on";
+  renderPane(id);
+}
+
+function renderPane(id){
+  var a = cur;
+  var el = g("pane-" + id);
+  if(!el) return;
+
+  if(id === "overview"){
+    var rbcls = {red:"red", amber:"amber", green:"green"}[a.status] || "green";
+    var rbico = {red:"⚠️", amber:"⚡", green:"✅"}[a.status] || "✅";
+    var pip = pipTotal(a);
+    var whyItems = a.why.map(function(w){ return "<li>" + w + "</li>"; }).join("");
+    var hsBd = healthScoreBreakdown(a);
+    var hsCls = hsBd.score >= 61 ? "hs-g" : hsBd.score >= 31 ? "hs-a" : "hs-r";
+    var hsLabel = hsBd.score >= 61 ? "Healthy" : hsBd.score >= 31 ? "At Risk" : "Critical";
+    var hsBar = "<div style='height:6px;border-radius:3px;background:var(--border2);margin:8px 0 10px'><div style='height:6px;border-radius:3px;width:"+hsBd.score+"%;background:"+(hsBd.score>=61?"#10b981":hsBd.score>=31?"#f59e0b":"#ef4444")+";transition:width .4s'></div></div>";
+    var hsReasons = hsBd.reasons.map(function(r){
+      return "<div style='display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px'>" +
+        "<span style='font-size:14px'>"+(r.bad?"🔴":"🟢")+"</span>" +
+        "<span style='flex:1;color:var(--text2)'>"+r.t+"</span>" +
+        "<span style='font-weight:700;color:"+(r.bad?"#ef4444":"#10b981")+";font-size:11px'>"+(r.v>0?"+":"")+r.v+"</span>" +
+      "</div>";
+    }).join("");
+    var hsCard = "<div class='oc full' style='background:var(--atglance-bg);border-color:var(--atglance-border)'>" +
+      "<div class='oc-label' style='display:flex;align-items:center;justify-content:space-between'>Account Health Score <span class='hs-pill "+hsCls+"'>"+hsBd.score+" — "+hsLabel+"</span></div>" +
+      hsBar + hsReasons + "</div>";
+    el.innerHTML =
+      "<div class='rbox " + rbcls + "'><div class='rbox-icon'>" + rbico + "</div><div>" + a.risk + "</div></div>" +
+      "<div class='ov-grid'>" +
+        "<div class='oc'><div class='oc-label'>Who They Are</div><div class='oc-text'>" + a.who + "</div></div>" +
+        "<div class='oc'><div class='oc-label'>Why They Purchased Informatica</div><ul class='oc-ul'>" + whyItems + "</ul></div>" +
+        "<div class='oc full'><div class='oc-label'>Use Case — Today</div><div class='oc-text'>" + a.useCase + "</div></div>" +
+        "<div class='oc full' style='background:var(--atglance-bg);border-color:var(--atglance-border)'><div class='oc-label'>At a Glance</div>" +
+          "<div class='mrow'>" +
+            "<div class='mbox'><div class='ml'>ARR</div><div class='mv blue'>" + fmt(a.arr) + "</div></div>" +
+            "<div class='mbox'><div class='ml'>Next Renewal</div><div class='mv'>" + a.renewal + "</div></div>" +
+            "<div class='mbox'><div class='ml'>Status</div><div class='mv " + (a.status==="red"?"red":a.status==="amber"?"amber":"green") + "'>" + a.badge + "</div></div>" +
+            "<div class='mbox'><div class='ml'>Open Opps</div><div class='mv purple'>" + a.opps.length + "</div></div>" +
+            "<div class='mbox'><div class='ml'>Pipeline</div><div class='mv green'>" + fmt(pip) + "</div></div>" +
+          "</div></div>" +
+        hsCard +
+      "</div>";
+
+  } else if(id === "opps"){
+    var rows = a.opps.map(function(o){
+      return "<tr><td class='oname'>" + o.n + "</td><td><span class='sc " + scCls(o.s) + "'>" + o.s + "</span></td><td class='oamt'>" + fmt(o.a) + "</td><td style='color:var(--text4);font-size:12px'>" + o.d + "</td></tr>";
+    }).join("");
+    el.innerHTML = "<div class='twrap'><table class='dtable'><thead><tr><th>Opportunity</th><th>Stage</th><th>Amount</th><th>Close Date</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+
+  } else if(id === "journey"){
+    var entries = a.journey.map(function(j){
+      return "<div class='tl-entry'><div class='tl-dot'></div><div class='tl-year'>" + j.yr + "</div><div class='tl-desc'>" + j.txt + "</div>" + (j.amt ? "<div class='tl-amt'>" + j.amt + "</div>" : "") + "</div>";
+    }).join("");
+    el.innerHTML = "<div class='tline'>" + entries + "</div>";
+
+  } else if(id === "tasks"){
+    renderTasksPane();
+
+  } else if(id === "calls"){
+    renderCallsPane();
+
+  } else if(id === "support"){
+    renderSupportPane();
+
+  } else if(id === "comments"){
+    renderComments();
+  } else if(id === "ai"){
+    renderAI();
+  } else if(id === "usage"){
+    renderUsage();
+  }
+}
+
+// ── COMMENTS ──
+function renderComments(){
+  var list = comments[cur.id] || [];
+  var cmtHtml = list.length === 0
+    ? "<p style='color:var(--text5);font-size:13px;font-style:italic;margin-bottom:16px'>No comments yet.</p>"
+    : list.map(function(c){
+        return "<div class='cmt'><div class='cmt-head'><div class='cmt-av'>" + c.author.charAt(0).toUpperCase() + "</div>" +
+          "<span class='cmt-author'>" + c.author + "</span><span class='cmt-time'>" + c.time + "</span>" +
+          "<span class='cmt-type ct-" + c.type + "'>" + c.type + "</span></div>" +
+          "<div class='cmt-body'>" + c.text + "</div></div>";
+      }).join("");
+  g("pane-comments").innerHTML =
+    "<div class='cmtwrap'>" + cmtHtml +
+    "<div class='add-cmt'><div class='add-cmt-label'>Add Comment</div>" +
+    "<textarea class='cinput' id='cmtText' placeholder='Add a note, call summary, risk update or action item…'></textarea>" +
+    "<div class='cmt-actions'><select class='ctsel' id='cmtType'>" +
+    "<option value='note'>📝 Note</option><option value='call'>📞 Call Summary</option>" +
+    "<option value='risk'>⚠ Risk Update</option><option value='action'>✅ Action Item</option>" +
+    "</select><button class='btn btn-blue' onclick='addComment()'>Post</button></div></div></div>";
+}
+
+function addComment(){
+  var t = g("cmtText").value.trim();
+  var type = g("cmtType").value;
+  if(!t) return;
+  if(!comments[cur.id]) comments[cur.id] = [];
+  comments[cur.id].unshift({ author: cfg.name, time: new Date().toLocaleString(), text: t, type: type });
+  localStorage.setItem("csm_comments", JSON.stringify(comments));
+  renderComments();
+}
+
+// ── AI CHAT ──
+function renderAI(){
+  var a = cur;
+  if(!cfg.key){
+    g("pane-ai").innerHTML =
+      "<div class='ai-nokey'><div style='font-size:36px;margin-bottom:10px'>🤖</div>" +
+      "<h3>AI Assistant not configured</h3>" +
+      "<p>Add your Anthropic API key in Settings to ask questions about this account.</p>" +
+      "<button class='btn btn-blue' onclick='openSettings()'>Open Settings</button></div>";
+    return;
+  }
+  if(!chatHist[a.id]) chatHist[a.id] = [];
+  var qs = ["What is the renewal risk?","What products are they using?","What should I do first?","What is the expansion opportunity?","Summarise the last activity"];
+  var sqHtml = qs.map(function(q){
+    return "<button class='sq' onclick='sendAI(\"" + q.replace(/"/g,"&quot;") + "\")'>" + q + "</button>";
+  }).join("");
+  var msgHtml = chatHist[a.id].map(function(m){
+    return "<div class='aimsg " + m.r + "'><div class='aiav " + (m.r==="b"?"bot":"usr") + "'>" + (m.r==="b"?"🤖":"👤") + "</div>" +
+      "<div class='aibubble'>" + m.c.replace(/\n/g,"<br>") + "</div></div>";
+  }).join("");
+  g("pane-ai").innerHTML =
+    "<div class='aiwrap'>" +
+    "<div class='aimessages' id='aiMsgs'>" +
+      "<div class='aimsg b'><div class='aiav bot'>🤖</div><div class='aibubble'>Hi! I know everything about <strong>" + a.name + "</strong> — renewal risk, products, journey, opportunities, and recent activity. Ask me anything.</div></div>" +
+      msgHtml +
+    "</div>" +
+    "<div class='sqrow'>" + sqHtml + "</div>" +
+    "<div class='airow'><textarea class='aiin' id='aiIn' placeholder='Ask anything about " + a.name + "…' rows='1' onkeydown='aiKey(event)'></textarea>" +
+    "<button class='aisend' id='aiSend' onclick='sendAI()'>➤</button></div></div>";
+  scrollAI();
+}
+
+function aiKey(e){ if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendAI(); } }
+function scrollAI(){ var el = g("aiMsgs"); if(el) el.scrollTop = el.scrollHeight; }
+
+function sendAI(preset){
+  var a = cur;
+  var inp = g("aiIn");
+  var msg = preset || (inp ? inp.value.trim() : "");
+  if(!msg || !cfg.key) return;
+  if(inp) inp.value = "";
+  if(!chatHist[a.id]) chatHist[a.id] = [];
+  chatHist[a.id].push({r:"u", c:msg});
+  var btn = g("aiSend");
+  if(btn) btn.disabled = true;
+  var msgs = g("aiMsgs");
+  if(msgs){
+    msgs.innerHTML += "<div class='aimsg u'><div class='aiav usr'>👤</div><div class='aibubble'>" + msg.replace(/\n/g,"<br>") + "</div></div>";
+    msgs.innerHTML += "<div class='aimsg b' id='typingMsg'><div class='aiav bot'>🤖</div><div class='typing'><span></span><span></span><span></span></div></div>";
+    scrollAI();
+  }
+  var sys = "You are a Salesforce CSM AI assistant for Informatica. The CSM is taking over accounts from Alka Mathew.\n\n" +
+    "ACCOUNT: " + a.name + "\nIndustry: " + a.ind + " | " + a.city + " | ARR: " + fmt(a.arr) + " | Renewal: " + a.renewal + " | Status: " + a.badge + "\n" +
+    "WHO: " + a.who + "\nUSE CASE: " + a.useCase + "\nRISK: " + a.risk + "\nSUPPORT: " + a.support + "\n" +
+    "ACTIVITY: " + a.activity.join("; ") + "\n" +
+    "OPPS: " + a.opps.map(function(o){ return o.n + " (" + o.s + ", " + fmt(o.a) + ", " + o.d + ")"; }).join("; ") + "\n" +
+    "JOURNEY: " + a.journey.map(function(j){ return j.yr + ": " + j.txt + " " + (j.amt||""); }).join("; ") + "\n\n" +
+    "Be concise and actionable. Use bullet points where helpful.";
+  var payload = chatHist[a.id].map(function(m){ return {role: m.r==="b" ? "assistant" : "user", content: m.c}; });
+  fetch(cfg.ep, {
+    method: "POST",
+    headers: {"Content-Type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01"},
+    body: JSON.stringify({model:cfg.model, max_tokens:1024, system:sys, messages:payload})
+  }).then(function(r){ return r.json(); }).then(function(d){
+    var reply = (d.content && d.content[0] && d.content[0].text)
+      ? d.content[0].text
+      : (d.error ? "Error: " + d.error.message : "No response.");
+    chatHist[a.id].push({r:"b", c:reply});
+    var te = g("typingMsg");
+    if(te) te.outerHTML = "<div class='aimsg b'><div class='aiav bot'>🤖</div><div class='aibubble'>" +
+      reply.replace(/\n/g,"<br>").replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>") + "</div></div>";
+    if(btn) btn.disabled = false;
+    scrollAI();
+  }).catch(function(err){
+    var te = g("typingMsg");
+    if(te) te.outerHTML = "<div class='aimsg b'><div class='aiav bot'>🤖</div><div class='aibubble' style='color:#f87171'>Error: " + err.message + "</div></div>";
+    if(btn) btn.disabled = false;
+    scrollAI();
+  });
+}
+
+// ── USAGE ANALYTICS ──
+function renderUsage(){
+  var key = "csm_usage_" + cur.id;
+  var hist = JSON.parse(localStorage.getItem(key) || "[]");
+  var histHtml = hist.length
+    ? "<div class='sep' style='margin-top:0'>Saved Entries</div><div class='twrap'><table class='dtable'><thead><tr><th>Product</th><th>Usage</th><th>Period</th><th>Notes</th><th>Logged</th></tr></thead><tbody>" +
+      hist.map(function(h){
+        return "<tr><td class='oname'>" + h.p + "</td><td class='oamt'>" + h.v + "</td><td style='color:var(--text4)'>" + (h.per||"—") + "</td><td style='color:var(--text3);font-size:12px'>" + (h.n||"—") + "</td><td style='color:var(--text5);font-size:11px'>" + h.t + "</td></tr>";
+      }).join("") +
+      "</tbody></table></div>"
+    : "";
+  g("pane-usage").innerHTML =
+    "<div class='upzone' id='upZone'><input type='file' accept='image/*' onchange='handleUpload(event)' id='upInput'>" +
+    "<div class='up-icon'>📊</div><div class='up-title'>Drop a usage screenshot here</div>" +
+    "<div class='up-sub'>Upload any usage dashboard, IPU graph, support trends, or screenshot — AI converts it to insights for this account</div></div>" +
+    "<div id='upResult'></div>" +
+    "<div class='sep'>Manual Usage Log</div>" +
+    "<div class='frow'>" +
+    "<div class='fg'><label>Product</label><input class='fin' id='uProd' placeholder='e.g. IDMC, MDM SaaS'></div>" +
+    "<div class='fg'><label>Usage / Value</label><input class='fin' id='uVal' placeholder='e.g. 71% of 459 IPUs'></div>" +
+    "<div class='fg'><label>Period</label><input class='fin' id='uPeriod' placeholder='e.g. Nov 2026'></div>" +
+    "<div class='fg'><label>Notes</label><input class='fin' id='uNote' placeholder='e.g. Spike due to lineage project'></div></div>" +
+    "<button class='btn btn-blue' style='margin-top:12px' onclick='saveUsage()'>Save Entry</button>" +
+    "<div id='uHist' style='margin-top:20px'>" + histHtml + "</div>";
+  var z = g("upZone");
+  z.addEventListener("dragover", function(e){ e.preventDefault(); z.classList.add("drag"); });
+  z.addEventListener("dragleave", function(){ z.classList.remove("drag"); });
+  z.addEventListener("drop", function(e){ e.preventDefault(); z.classList.remove("drag"); if(e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]); });
+}
+
+function saveUsage(){
+  var p = g("uProd").value.trim(), v = g("uVal").value.trim();
+  if(!p || !v) return;
+  var key = "csm_usage_" + cur.id;
+  var hist = JSON.parse(localStorage.getItem(key) || "[]");
+  hist.unshift({p:p, v:v, per:g("uPeriod").value.trim(), n:g("uNote").value.trim(), t:new Date().toLocaleString()});
+  localStorage.setItem(key, JSON.stringify(hist));
+  renderUsage();
+}
+
+function handleUpload(e){ if(e.target.files[0]) processFile(e.target.files[0]); }
+function processFile(file){
+  var reader = new FileReader();
+  reader.onload = function(e){
+    var b64 = e.target.result.split(",")[1];
+    var src = e.target.result;
+    g("upResult").innerHTML = "<img src='" + src + "' class='up-img'><div class='up-loading'><div class='up-spin'></div><span style='color:var(--text3);font-size:13px'>AI is analysing your screenshot…</span></div>";
+    analyzeImg(b64, file.type, src);
+  };
+  reader.readAsDataURL(file);
+}
+
+function analyzeImg(b64, mime, src){
+  var a = cur;
+  if(!cfg.key){
+    g("upResult").innerHTML = "<div class='rbox red'><div class='rbox-icon'>⚠️</div><div>Configure your API key in Settings to use image analytics.</div></div>";
+    return;
+  }
+  var prompt = "You are an Informatica CSM analytics expert. The CSM uploaded a screenshot for: " + a.name + " (" + a.ind + ", ARR: " + fmt(a.arr) + ").\n\nAnalyse this image and provide:\n1. What data/metrics are shown\n2. Key insights and trends visible\n3. What this means for account health and renewal risk\n4. Specific action items for the CSM\n5. Any concerns or positive signals\n\nBe specific and actionable.";
+  fetch(cfg.ep, {
+    method: "POST",
+    headers: {"Content-Type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01"},
+    body: JSON.stringify({model:cfg.model, max_tokens:1500, messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mime,data:b64}},{type:"text",text:prompt}]}]})
+  }).then(function(r){ return r.json(); }).then(function(d){
+    var txt = (d.content && d.content[0] && d.content[0].text)
+      ? d.content[0].text
+      : (d.error ? "Error: " + d.error.message : "Could not analyse image.");
+    g("upResult").innerHTML = "<img src='" + src + "' class='up-img'><div class='acard'><div class='a-label'>📊 AI Analytics — " + a.name + "</div><div class='a-body'>" +
+      txt.replace(/\n/g,"<br>").replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>") + "</div></div>";
+  }).catch(function(err){
+    g("upResult").innerHTML = "<div class='rbox red'><div class='rbox-icon'>⚠️</div><div>Error: " + err.message + "</div></div>";
+  });
+}
+
+// ── HEALTH SCORE ──
+function healthScore(a){
+  return healthScoreBreakdown(a).score;
+}
+function healthScoreBreakdown(a){
+  var score = 70;
+  var reasons = [];
+  if(a.status === "red"){ score -= 40; reasons.push({t:"Account is flagged as "+a.badge, v:-40, bad:true}); }
+  else if(a.status === "amber"){ score -= 15; reasons.push({t:"Account needs attention ("+a.badge+")", v:-15, bad:true}); }
+  else { score += 20; reasons.push({t:"Account is healthy and stable", v:+20, bad:false}); }
+  var d = daysToRenewal(a.renewal);
+  if(d < 60){ score -= 25; reasons.push({t:"Renewal in under 60 days ("+Math.round(d)+"d)", v:-25, bad:true}); }
+  else if(d < 120){ score -= 15; reasons.push({t:"Renewal in under 4 months ("+Math.round(d)+"d)", v:-15, bad:true}); }
+  else if(d < 180){ score -= 5; reasons.push({t:"Renewal within 6 months ("+Math.round(d)+"d)", v:-5, bad:true}); }
+  else if(d > 365){ score += 5; reasons.push({t:"Renewal is over a year away", v:+5, bad:false}); }
+  var cases = getCases(a.id);
+  var openCases = cases.filter(function(c){ return c.status !== "Closed"; });
+  openCases.forEach(function(c){
+    var pen = c.priority === "P1" ? 20 : 10;
+    score -= pen;
+    reasons.push({t:"Open "+c.priority+" case: "+c.subject, v:-pen, bad:true});
+  });
+  var tasks = getTasks(a.id);
+  var now = new Date();
+  var overdueTasks = tasks.filter(function(t){ return !t.done && t.dueDate && new Date(t.dueDate) < now; });
+  if(overdueTasks.length){ score -= overdueTasks.length*5; reasons.push({t:overdueTasks.length+" overdue action item"+(overdueTasks.length>1?"s":""), v:-(overdueTasks.length*5), bad:true}); }
+  if((comments[a.id]||[]).length > 0){ score += 5; reasons.push({t:"Has logged comments / notes", v:+5, bad:false}); }
+  score = Math.max(0, Math.min(100, score));
+  return {score:score, reasons:reasons};
+}
+
+// ── TASKS ──
+function getTasks(id){ return JSON.parse(localStorage.getItem("csm_tasks_" + id) || "[]"); }
+function saveTasks(id, tasks){ localStorage.setItem("csm_tasks_" + id, JSON.stringify(tasks)); }
+
+function renderTasksPane(){
+  var tasks = getTasks(cur.id);
+  var now = new Date();
+  var overdue = tasks.filter(function(t){ return !t.done && t.dueDate && new Date(t.dueDate) < now; });
+  var soon = tasks.filter(function(t){
+    var d = new Date(t.dueDate);
+    return !t.done && t.dueDate && d >= now && (d - now) <= 7*24*60*60*1000;
+  });
+  var upcoming = tasks.filter(function(t){
+    return !t.done && (!t.dueDate || (new Date(t.dueDate) - now) > 7*24*60*60*1000);
+  });
+  var done = tasks.filter(function(t){ return t.done; });
+
+  // Update tab button badge
+  var tabBtn = g("tab-tasks");
+  if(tabBtn) tabBtn.textContent = "✅ Tasks" + (overdue.length > 0 ? " (" + overdue.length + ")" : "");
+
+  function taskHtml(t, idx){
+    var isOverdue = !t.done && t.dueDate && new Date(t.dueDate) < now;
+    var dueStr = t.dueDate ? new Date(t.dueDate).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) : "";
+    return "<div class='task-item" + (t.done?" done":"") + (isOverdue?" overdue":"") + "'>" +
+      "<input type='checkbox' class='task-cb'" + (t.done?" checked":"") + " onchange='toggleTask(\"" + t.id + "\")'>" +
+      "<span class='task-text" + (t.done?" done-text":"") + "'>" + t.text + "</span>" +
+      (t.source === "ai" ? "<span class='task-src-ai'>AI</span>" : "") +
+      (dueStr ? "<span class='task-due'>" + dueStr + "</span>" : "") +
+      "<button class='task-del' onclick='deleteTask(\"" + t.id + "\")' title='Delete'>✕</button>" +
+      "</div>";
+  }
+
+  var html = "";
+  if(overdue.length){ html += "<div class='task-group-label overdue-lbl'>⚠ Overdue (" + overdue.length + ")</div>" + overdue.map(taskHtml).join(""); }
+  if(soon.length){ html += "<div class='task-group-label soon-lbl'>⏰ Due This Week (" + soon.length + ")</div>" + soon.map(taskHtml).join(""); }
+  if(upcoming.length){ html += "<div class='task-group-label'>📋 Upcoming</div>" + upcoming.map(taskHtml).join(""); }
+  if(done.length){ html += "<div class='task-group-label' style='margin-top:14px'>✓ Done</div>" + done.map(taskHtml).join(""); }
+  if(!tasks.length) html = "<div style='color:var(--text5);font-size:13px;font-style:italic;padding:8px 0'>No tasks yet. Add one below or process a call transcript.</div>";
+
+  html += "<div class='add-task-form'>" +
+    "<div class='sc-head'>Add Task</div>" +
+    "<textarea class='cinput' id='newTaskText' placeholder='Describe the action item…' rows='2' style='min-height:60px'></textarea>" +
+    "<div class='add-task-row'>" +
+    "<input type='date' class='task-date' id='newTaskDate'>" +
+    "<button class='btn btn-blue' style='font-size:12px' onclick='addTask()'>+ Add Task</button>" +
+    "</div></div>";
+
+  g("pane-tasks").innerHTML = html;
+}
+
+function addTask(text, dueDate, source){
+  var txt = text || (g("newTaskText") ? g("newTaskText").value.trim() : "");
+  var due = dueDate || (g("newTaskDate") ? g("newTaskDate").value : "");
+  if(!txt) return;
+  var tasks = getTasks(cur.id);
+  tasks.unshift({id: "t_" + Date.now(), text: txt, dueDate: due, done: false, source: source || "manual", createdAt: new Date().toISOString()});
+  saveTasks(cur.id, tasks);
+  renderTasksPane();
+  renderGrid();
+}
+
+function toggleTask(taskId){
+  var tasks = getTasks(cur.id);
+  for(var i=0;i<tasks.length;i++){ if(tasks[i].id === taskId){ tasks[i].done = !tasks[i].done; break; } }
+  saveTasks(cur.id, tasks);
+  renderTasksPane();
+  renderGrid();
+}
+
+function deleteTask(taskId){
+  var tasks = getTasks(cur.id).filter(function(t){ return t.id !== taskId; });
+  saveTasks(cur.id, tasks);
+  renderTasksPane();
+  renderGrid();
+}
+
+// ── CALL TRANSCRIPTS ──
+function getStoredCalls(id){ return JSON.parse(localStorage.getItem("csm_calls_" + id) || "[]"); }
+function saveStoredCalls(id, calls){ localStorage.setItem("csm_calls_" + id, JSON.stringify(calls)); }
+
+function renderCallsPane(){
+  var calls = getStoredCalls(cur.id);
+  var callsHtml = calls.length
+    ? calls.map(function(c, idx){
+        var taskCount = (c.tasks || []).length;
+        return "<div class='call-entry'>" +
+          "<div class='call-date'>" + c.date + (c.processed ? " · <span style='color:#4f6ef7'>AI Processed</span>" : "") + (taskCount ? " · " + taskCount + " tasks" : "") + "</div>" +
+          (c.summary ? "<div class='call-summary'>" + c.summary + "</div>" : "<div class='call-preview'>" + c.transcript.substring(0,120) + "…</div>") +
+          "</div>";
+      }).join("")
+    : "<div style='color:var(--text5);font-size:13px;font-style:italic;padding:4px 0 12px'>No calls logged yet.</div>";
+
+  g("pane-calls").innerHTML = callsHtml +
+    "<div class='scard' style='max-width:720px'>" +
+    "<div class='sc-head'>Log New Call</div>" +
+    "<textarea class='transcript-in' id='transcriptIn' placeholder='Paste call transcript here…'></textarea>" +
+    "<div style='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap'>" +
+    (cfg.key
+      ? "<button class='btn btn-blue' style='font-size:12px' onclick='processTranscript()'>🤖 Process with AI</button>"
+      : "<button class='btn btn-ghost' style='font-size:12px;opacity:.5;cursor:not-allowed' title='Add API key in Settings'>🤖 Process with AI (needs API key)</button>"
+    ) +
+    "<button class='btn btn-ghost' style='font-size:12px' onclick='saveTranscriptOnly()'>📝 Save without AI</button>" +
+    "</div>" +
+    "<div id='transcriptResult' style='margin-top:14px'></div>" +
+    "</div>";
+}
+
+function saveTranscriptOnly(){
+  var txt = g("transcriptIn") ? g("transcriptIn").value.trim() : "";
+  if(!txt){ alert("Paste a transcript first."); return; }
+  var calls = getStoredCalls(cur.id);
+  calls.unshift({date: new Date().toLocaleString(), transcript: txt, summary: "", tasks: [], processed: false});
+  saveStoredCalls(cur.id, calls);
+  renderCallsPane();
+}
+
+function processTranscript(){
+  var txt = g("transcriptIn") ? g("transcriptIn").value.trim() : "";
+  if(!txt){ alert("Paste a transcript first."); return; }
+  if(!cfg.key){ alert("Add your API key in Settings first."); return; }
+  var res = g("transcriptResult");
+  if(res) res.innerHTML = "<div style='display:flex;align-items:center;gap:10px;color:var(--text3);font-size:13px'><div class='up-spin'></div> AI is analysing the transcript…</div>";
+  var sys = "You are a Salesforce CSM AI for Informatica. Extract structured information from this call transcript for account: " + cur.name + ".\n\nRespond ONLY with valid JSON in this exact format (no markdown, no code blocks):\n{\"summary\":\"1-2 sentence summary\",\"sentiment\":\"positive|neutral|negative\",\"risks\":[\"risk1\",\"risk2\"],\"tasks\":[{\"text\":\"action item\",\"dueDate\":\"YYYY-MM-DD\",\"owner\":\"csm|customer\"}]}";
+  fetch(cfg.ep, {
+    method: "POST",
+    headers: {"Content-Type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01"},
+    body: JSON.stringify({model: cfg.model, max_tokens: 1000, system: sys, messages:[{role:"user",content:"Transcript:\n\n" + txt}]})
+  }).then(function(r){ return r.json(); }).then(function(d){
+    var raw = (d.content && d.content[0] && d.content[0].text) ? d.content[0].text : "";
+    var parsed = null;
+    try{ parsed = JSON.parse(raw.replace(/```json\n?/g,"").replace(/```\n?/g,"").trim()); }catch(e){}
+    if(!parsed){
+      if(res) res.innerHTML = "<div style='color:#ef4444;font-size:13px'>Could not parse AI response. Saving transcript only.</div>";
+      saveTranscriptOnly();
+      return;
+    }
+    var sentColor = parsed.sentiment === "positive" ? "#059669" : parsed.sentiment === "negative" ? "#ef4444" : "#d97706";
+    var tasksHtml = (parsed.tasks || []).map(function(t, i){
+      return "<div class='suggest-task'>" +
+        "<input type='checkbox' class='task-cb' checked id='st_" + i + "'>" +
+        "<span class='suggest-task-text'>" + t.text + "</span>" +
+        (t.dueDate ? "<span class='suggest-task-due'>" + t.dueDate + "</span>" : "") +
+        "<span style='font-size:10px;color:var(--text4)'>" + (t.owner || "csm") + "</span>" +
+        "</div>";
+    }).join("");
+    var risksHtml = (parsed.risks || []).map(function(r){ return "<li>" + r + "</li>"; }).join("");
+    if(res) res.innerHTML =
+      "<div class='acard'>" +
+      "<div class='a-label'>📋 Summary — <span style='color:" + sentColor + "'>" + (parsed.sentiment || "neutral") + " sentiment</span></div>" +
+      "<div class='call-summary'>" + (parsed.summary || "") + "</div>" +
+      (risksHtml ? "<div style='margin-top:8px'><strong style='font-size:11px;color:var(--text3)'>RISKS:</strong><ul style='margin:6px 0 0 16px;font-size:12px;color:var(--text3)'>" + risksHtml + "</ul></div>" : "") +
+      (tasksHtml ? "<div style='margin-top:12px'><div class='sc-head' style='margin-bottom:8px'>Suggested Tasks (check to add)</div>" + tasksHtml + "<button class='btn btn-blue' style='font-size:12px;margin-top:10px' onclick='confirmAITasks()'>✅ Add Checked Tasks</button></div>" : "") +
+      "</div>";
+    // Store result for confirmAITasks
+    window._pendingTranscript = {transcript: txt, parsed: parsed};
+    // Auto-save call
+    var calls = getStoredCalls(cur.id);
+    calls.unshift({date: new Date().toLocaleString(), transcript: txt, summary: parsed.summary || "", tasks: parsed.tasks || [], processed: true});
+    saveStoredCalls(cur.id, calls);
+  }).catch(function(err){
+    if(res) res.innerHTML = "<div style='color:#ef4444;font-size:13px'>Error: " + err.message + "</div>";
+  });
+}
+
+function confirmAITasks(){
+  if(!window._pendingTranscript) return;
+  var tasks = window._pendingTranscript.parsed.tasks || [];
+  var added = 0;
+  tasks.forEach(function(t, i){
+    var cb = g("st_" + i);
+    if(cb && cb.checked){
+      addTask(t.text, t.dueDate || "", "ai");
+      added++;
+    }
+  });
+  window._pendingTranscript = null;
+  var res = g("transcriptResult");
+  if(res) res.innerHTML = "<div style='color:#059669;font-size:13px;padding:8px 0'>✓ " + added + " task" + (added!==1?"s":"") + " added. Switch to the Tasks tab to view them.</div>";
+  renderGrid();
+}
+
+// ── WEEKLY DIGEST ──
+function showDigest(){
+  var dv = g("digestView");
+  if(!dv) return;
+  dv.style.display = "block";
+  var dateEl = g("digestDate");
+  if(dateEl) dateEl.textContent = "Generated " + new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  var grid = g("digestGrid");
+  if(!grid) return;
+  var now = new Date();
+
+  // 1. Renewals within 90 days
+  var renewing = D.filter(function(a){ var d=daysToRenewal(a.renewal); return d>=0 && d<=90; }).sort(function(a,b){ return daysToRenewal(a.renewal)-daysToRenewal(b.renewal); });
+  var renHtml = renewing.length
+    ? renewing.map(function(a){ var d=Math.round(daysToRenewal(a.renewal)); return "<div class='digest-row' onclick='openDetail(\""+a.id+"\");closeDigest()'><span class='digest-acct'>"+a.emoji+" "+a.name+"</span><span class='digest-meta'>"+fmt(a.arr)+"</span><span class='digest-urgent'>"+d+"d</span></div>"; }).join("")
+    : "<div class='digest-empty'>No renewals in next 90 days.</div>";
+
+  // 2. Overdue tasks across all accounts
+  var allOverdue = [];
+  D.forEach(function(a){
+    var od = getTasks(a.id).filter(function(t){ return !t.done && t.dueDate && new Date(t.dueDate) < now; });
+    od.forEach(function(t){ allOverdue.push({acct:a, task:t}); });
+  });
+  var odHtml = allOverdue.length
+    ? allOverdue.map(function(x){ return "<div class='digest-row' onclick='openDetail(\""+x.acct.id+"\");closeDigest()'><span class='digest-acct'>"+x.acct.emoji+" "+x.acct.name+"</span><span class='digest-meta' style='flex:2;color:var(--text2)'>"+x.task.text+"</span><span class='digest-urgent'>"+new Date(x.task.dueDate).toLocaleDateString("en-GB",{day:"numeric",month:"short"})+"</span></div>"; }).join("")
+    : "<div class='digest-empty'>No overdue tasks. 🎉</div>";
+
+  // 3. Red accounts with no tasks in 30+ days
+  var staleRed = D.filter(function(a){
+    if(a.status !== "red") return false;
+    var tasks = getTasks(a.id);
+    if(!tasks.length) return true;
+    var latest = tasks.reduce(function(max, t){ return !max || new Date(t.createdAt) > new Date(max.createdAt) ? t : max; }, null);
+    return !latest || (now - new Date(latest.createdAt)) > 30*24*60*60*1000;
+  });
+  var staleHtml = staleRed.length
+    ? staleRed.map(function(a){ return "<div class='digest-row' onclick='openDetail(\""+a.id+"\");closeDigest()'><span class='digest-acct'>🔴 "+a.name+"</span><span class='digest-meta'>"+a.badge+" · "+fmt(a.arr)+"</span></div>"; }).join("")
+    : "<div class='digest-empty'>All red accounts have recent tasks.</div>";
+
+  // 4. Open P1/P2 cases
+  var allCases = [];
+  D.forEach(function(a){
+    getCases(a.id).filter(function(c){ return c.status !== "Closed"; }).forEach(function(c){ allCases.push({acct:a,c:c}); });
+  });
+  var casesHtml = allCases.length
+    ? allCases.map(function(x){ return "<div class='digest-row' onclick='openDetail(\""+x.acct.id+"\");closeDigest()'><span class='case-badge " + (x.c.priority==="P1"?"p1b":"p2b") + "' style='flex-shrink:0'>"+x.c.priority+"</span><span class='digest-acct'>"+x.acct.name+"</span><span class='digest-meta' style='flex:2'>"+x.c.subject+"</span></div>"; }).join("")
+    : "<div class='digest-empty'>No open P1/P2 cases.</div>";
+
+  // 5. Focus: 5 lowest health score accounts
+  var byHealth = D.slice().sort(function(a,b){ return healthScore(a)-healthScore(b); }).slice(0,5);
+  var focusHtml = byHealth.map(function(a){
+    var hs = healthScore(a);
+    var hsCls = hs>=61?"hs-g":hs>=31?"hs-a":"hs-r";
+    return "<div class='digest-row' onclick='openDetail(\""+a.id+"\");closeDigest()'><span class='digest-acct'>"+a.emoji+" "+a.name+"</span><span class='digest-meta'>"+fmt(a.arr)+" · "+a.renewal+"</span><span class='hs-pill "+hsCls+"'>"+hs+"</span></div>";
+  }).join("");
+
+  grid.innerHTML =
+    "<div class='digest-card'><div class='sc-head'>⏰ Renewing Within 90 Days ("+renewing.length+")</div>" + renHtml + "</div>" +
+    "<div class='digest-card'><div class='sc-head'>⚠ Overdue Tasks ("+allOverdue.length+")</div>" + odHtml + "</div>" +
+    "<div class='digest-card'><div class='sc-head'>🔴 Red Accounts — No Recent Action ("+staleRed.length+")</div>" + staleHtml + "</div>" +
+    "<div class='digest-card'><div class='sc-head'>🎫 Open P1/P2 Cases ("+allCases.length+")</div>" + casesHtml + "</div>" +
+    "<div class='digest-card full'><div class='sc-head'>🎯 What To Focus On This Week — Bottom 5 Health Scores</div>" + focusHtml + "</div>";
+}
+
+function closeDigest(){
+  var dv = g("digestView");
+  if(dv) dv.style.display = "none";
+}
+
+// ── HOME AI PANEL ──
+var haiHist = [];
+var haiOpen = false;
+
+function toggleHAI(){
+  haiOpen = !haiOpen;
+  g("haiPanel").className = "hai-panel" + (haiOpen ? " open" : "");
+  if(haiOpen){ var el = g("haiIn"); if(el) el.focus(); }
+}
+
+function haiKey(e){ if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); sendHAI(); } }
+
+function haiUpload(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var b64 = ev.target.result.split(",")[1];
+    sendHAIWithImage(b64, file.type);
+  };
+  reader.readAsDataURL(file);
+}
+
+function buildPortfolioContext(){
+  return D.map(function(a){
+    var pip = a.opps.reduce(function(s,o){ return s+(o.a||0); },0);
+    return a.status.toUpperCase() + " | " + a.name + " (" + a.ind + ", " + a.city + ") | ARR:" + fmt(a.arr) + " | Renewal:" + a.renewal + " | " + a.badge + " | Pipeline:" + (pip>0?fmt(pip):"—") + " | Opps:" + a.opps.length + " | Risk:" + a.risk.substring(0,120);
+  }).join("\n");
+}
+
+function sendHAI(preset){
+  var inp = g("haiIn");
+  var msg = preset || (inp ? inp.value.trim() : "");
+  if(!msg) return;
+  if(inp) inp.value = "";
+  haiHist.push({role:"user",content:msg});
+  appendHAIMsg("u", msg);
+  scrollHAI();
+
+  // Try local smart engine first; fall back to Claude API if key is set
+  var localReply = localAIAnswer(msg);
+  if(localReply){
+    setTimeout(function(){
+      haiHist.push({role:"assistant",content:localReply});
+      g("haiMsgs").innerHTML += formatHAIMsg(localReply);
+      scrollHAI();
+    }, 220);
+    return;
+  }
+
+  // Claude API path (needs API key)
+  if(!cfg.key){
+    var hint = "<br><br><span style='color:var(--text3);font-size:11px'>For open-ended questions, add your Anthropic API key in ⚙ Settings.</span>";
+    setTimeout(function(){
+      g("haiMsgs").innerHTML += formatHAIMsg("I can answer questions about your 24 accounts — try asking about renewals, ARR, risk, pipeline, or a specific account name." + hint);
+      scrollHAI();
+    }, 150);
+    return;
+  }
+
+  var typId = "haiTyp_" + Date.now();
+  g("haiMsgs").innerHTML += "<div class='aimsg b' id='" + typId + "'><div class='aiav bot'>🤖</div><div class='typing'><span></span><span></span><span></span></div></div>";
+  scrollHAI();
+  var sys = "You are a Salesforce CSM AI for Informatica, helping Sharan manage Alka Mathew's portfolio. You know all 24 accounts. When the user mentions or uploads data about a specific account, offer to update that account's information by ending your response with a JSON block: __UPDATE__{\"id\":\"account_id\",\"field\":\"risk|activity|badge|renewal\",\"value\":\"new value\"}__END__ — only include this if you have concrete data to update.\n\nPORTFOLIO:\n" + buildPortfolioContext();
+  var btn = g("haiSend"); if(btn) btn.disabled = true;
+  fetch(cfg.ep, {
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01"},
+    body:JSON.stringify({model:cfg.model,max_tokens:1024,system:sys,messages:haiHist})
+  }).then(function(r){return r.json();}).then(function(d){
+    var reply = (d.content&&d.content[0]&&d.content[0].text) ? d.content[0].text : (d.error?"Error: "+d.error.message:"No response.");
+    haiHist.push({role:"assistant",content:reply});
+    var te = g(typId);
+    if(te) te.outerHTML = formatHAIMsg(reply);
+    var b2 = g("haiSend"); if(b2) b2.disabled = false;
+    scrollHAI();
+  }).catch(function(err){
+    var te = g(typId);
+    if(te) te.outerHTML = "<div class='aimsg b'><div class='aiav bot'>🤖</div><div class='aibubble' style='color:#f87171'>Network error — are you on a local file? Try running the dashboard via a local server, or check your API key in ⚙ Settings. (" + err.message + ")</div></div>";
+    var b2 = g("haiSend"); if(b2) b2.disabled = false;
+    scrollHAI();
+  });
+}
+
+// ── LOCAL SMART AI ENGINE ──
+function localAIAnswer(q){
+  var ql = q.toLowerCase();
+
+  // Sort renewals by date helper
+  function renewalSort(a,b){ return daysToRenewal(a.renewal)-daysToRenewal(b.renewal); }
+
+  // Format a single account as a rich summary line
+  function acctLine(a){
+    var pip = pipTotal(a);
+    var d = daysToRenewal(a.renewal);
+    var urgency = d<60?"<span style='color:#ef4444;font-weight:700'> ⚠ "+Math.round(d)+"d</span>":d<120?"<span style='color:#f59e0b;font-weight:600'> "+Math.round(d)+"d</span>":"";
+    return "<strong>"+a.emoji+" "+a.name+"</strong> — "+a.badge+" | ARR: "+fmt(a.arr)+" | Renewal: "+a.renewal+urgency+(pip>0?" | Pipeline: "+fmt(pip):"")+"<br><span style='color:var(--text3);font-size:11px'>"+a.risk.substring(0,130)+(a.risk.length>130?"…":"")+"</span>";
+  }
+
+  // ── RELATIVE DATE RANGE: "within X months/weeks/days", "next X months", "in the next X" ──
+  var rangeMatch = ql.match(/(?:within|next|in(?:\s+the\s+next)?)\s+(\d+)\s*(month|week|day)/);
+  var isRenewalQuery = ql.indexOf("renew")>-1||ql.indexOf("expir")>-1||ql.indexOf("due")>-1||ql.indexOf("upcoming")>-1;
+  if(rangeMatch && isRenewalQuery){
+    var num = parseInt(rangeMatch[1]);
+    var unit = rangeMatch[2];
+    var limitDays = unit.indexOf("month")>-1 ? num*30.5 : unit.indexOf("week")>-1 ? num*7 : num;
+    var upcoming = D.filter(function(a){ var d=daysToRenewal(a.renewal); return d>=0 && d<=limitDays; }).sort(renewalSort);
+    if(!upcoming.length) return "No accounts renewing within the next "+num+" "+unit+"s.";
+    var atRiskArr = upcoming.reduce(function(s,a){return s+a.arr;},0);
+    return "<strong>📅 "+upcoming.length+" accounts renewing within "+num+" "+unit+(num>1?"s":"")+":</strong>  <span style='color:var(--text3);font-size:11px'>"+fmt(atRiskArr)+" ARR at stake</span><br><br>"+
+      upcoming.map(acctLine).join("<br><br>");
+  }
+
+  // ── SPECIFIC ACCOUNT LOOKUP ──
+  var matchedAcct = null;
+  for(var i=0;i<D.length;i++){
+    var nm = D[i].name.toLowerCase();
+    // Try full name match first, then word-by-word
+    if(ql.indexOf(nm)>-1){ matchedAcct = D[i]; break; }
+    var parts = nm.split(/[\s,\/\-]+/);
+    for(var j=0;j<parts.length;j++){
+      if(parts[j].length>3 && ql.indexOf(parts[j])>-1){ matchedAcct = D[i]; break; }
+    }
+    if(matchedAcct) break;
+  }
+  if(matchedAcct){
+    var a = matchedAcct;
+    var pip2 = pipTotal(a);
+    var oppList = a.opps.length ? a.opps.map(function(o){ return "• "+o.n+" — "+fmt(o.a)+" ("+o.s+")"; }).join("<br>") : "No open opportunities.";
+    var statusIcon = a.status==="red"?"🔴":a.status==="amber"?"🟡":"🟢";
+    return statusIcon+" <strong>"+a.emoji+" "+a.name+"</strong><br>"+
+      "<span style='color:var(--text3)'>"+a.ind+" · "+a.city+"</span><br><br>"+
+      "Status: <strong>"+a.badge+"</strong><br>"+
+      "ARR: <strong>"+fmt(a.arr)+"</strong><br>"+
+      "Renewal: <strong>"+a.renewal+"</strong>"+(daysToRenewal(a.renewal)<120?" <span style='color:#ef4444'>⚠ "+Math.round(daysToRenewal(a.renewal))+" days</span>":"")+"<br>"+
+      (pip2>0?"Pipeline: <strong>"+fmt(pip2)+"</strong><br>":"")+
+      "<br>⚠️ <strong>Risk:</strong> "+a.risk+
+      (a.opps.length?"<br><br>🤝 <strong>Opportunities:</strong><br>"+oppList:"")+
+      (a.support?"<br><br>🎫 <strong>Support:</strong> "+a.support:"");
+  }
+
+  // ── WHO NEEDS ATTENTION / AT-RISK ──
+  if(ql.indexOf("attention")>-1||ql.indexOf("at-risk")>-1||(ql.indexOf("red")>-1&&ql.indexOf("account")>-1)||ql.indexOf("urgent")>-1||ql.indexOf("churn")>-1){
+    var reds = D.filter(function(a){return a.status==="red";});
+    if(!reds.length) return "No red/at-risk accounts right now.";
+    var redARR = reds.reduce(function(s,a){return s+a.arr;},0);
+    return "<strong>🔴 "+reds.length+" accounts need urgent attention</strong>  <span style='color:var(--text3);font-size:11px'>"+fmt(redARR)+" ARR at risk</span><br><br>"+
+      reds.map(acctLine).join("<br><br>");
+  }
+
+  // ── SPECIFIC MONTH/YEAR RENEWAL ──
+  var mNames = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+  var mDisplay = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  for(var m=0;m<mNames.length;m++){
+    if(ql.indexOf(mNames[m])>-1){
+      var yrMatch = ql.match(/20\d\d/);
+      var renFilter = D.filter(function(a){
+        return a.renewal.toLowerCase().indexOf(mNames[m])>-1 && (!yrMatch||a.renewal.indexOf(yrMatch[0])>-1);
+      });
+      if(renFilter.length){
+        return "<strong>📅 "+mDisplay[m]+(yrMatch?" "+yrMatch[0]:"")+" renewals ("+renFilter.length+"):</strong><br><br>"+
+          renFilter.sort(renewalSort).map(acctLine).join("<br><br>");
+      }
+    }
+  }
+
+  // ── YEAR-BASED RENEWAL ──
+  var yrOnly = ql.match(/\b(202[5-9]|203\d)\b/);
+  if(yrOnly && isRenewalQuery){
+    var yrFilter = D.filter(function(a){return a.renewal.indexOf(yrOnly[1])>-1;});
+    if(yrFilter.length) return "<strong>📅 "+yrOnly[1]+" renewals ("+yrFilter.length+"):</strong><br><br>"+yrFilter.sort(renewalSort).map(acctLine).join("<br><br>");
+  }
+
+  // ── ALL RENEWALS (sorted) ──
+  if(isRenewalQuery||ql.indexOf("renewal")>-1){
+    var allSorted = D.slice().sort(renewalSort);
+    return "<strong>📅 All "+D.length+" accounts by renewal date:</strong><br><br>"+allSorted.map(acctLine).join("<br><br>");
+  }
+
+  // ── PIPELINE / EXPANSION ──
+  if(ql.indexOf("pipeline")>-1||ql.indexOf("expansion")>-1||ql.indexOf("upsell")>-1||ql.indexOf("opportunit")>-1||ql.indexOf("growth")>-1){
+    var withPip = D.filter(function(a){return pipTotal(a)>0;}).sort(function(a,b){return pipTotal(b)-pipTotal(a);});
+    if(!withPip.length) return "No pipeline opportunities logged currently.";
+    var totPip = withPip.reduce(function(s,a){return s+pipTotal(a);},0);
+    return "<strong>📈 "+withPip.length+" accounts with pipeline</strong>  <span style='color:var(--text3);font-size:11px'>"+fmt(totPip)+" total</span><br><br>"+withPip.map(acctLine).join("<br><br>");
+  }
+
+  // ── ARR QUERIES ──
+  if((ql.indexOf("total")>-1||ql.indexOf("sum")>-1)&&ql.indexOf("arr")>-1){
+    var tot = D.reduce(function(s,a){return s+a.arr;},0);
+    var r2=D.filter(function(a){return a.status==="red";}).reduce(function(s,a){return s+a.arr;},0);
+    return "Total portfolio ARR: <strong>"+fmt(tot)+"</strong> across "+D.length+" accounts.<br>🔴 At-risk ARR: <strong>"+fmt(r2)+"</strong>";
+  }
+  if(ql.indexOf("arr")>-1||ql.indexOf("largest")>-1||ql.indexOf("biggest")>-1||ql.indexOf("top account")>-1||ql.indexOf("highest")>-1){
+    var n = ql.match(/top\s+(\d+)/); var topN = n?parseInt(n[1]):5;
+    var byArr = D.slice().sort(function(a,b){return b.arr-a.arr;}).slice(0,topN);
+    return "<strong>💰 Top "+topN+" accounts by ARR:</strong><br><br>"+byArr.map(acctLine).join("<br><br>");
+  }
+
+  // ── STATUS FILTERS ──
+  if(ql.indexOf("green")>-1||ql.indexOf("healthy")>-1||ql.indexOf("stable")>-1){
+    var greens = D.filter(function(a){return a.status==="green";});
+    return "<strong>✅ "+greens.length+" healthy accounts:</strong><br><br>"+greens.map(acctLine).join("<br><br>");
+  }
+  if(ql.indexOf("amber")>-1||ql.indexOf("yellow")>-1||ql.indexOf("watch")>-1){
+    var ambers = D.filter(function(a){return a.status==="amber";});
+    return "<strong>🟡 "+ambers.length+" accounts to watch:</strong><br><br>"+ambers.map(acctLine).join("<br><br>");
+  }
+
+  // ── WHAT TO DO FIRST / PRIORITY ──
+  if(ql.indexOf("first")>-1||ql.indexOf("start")>-1||ql.indexOf("new csm")>-1||ql.indexOf("priorit")>-1||ql.indexOf("what should")>-1||ql.indexOf("action")>-1){
+    var redList = D.filter(function(a){return a.status==="red";});
+    var amberList = D.filter(function(a){return a.status==="amber";});
+    var totalARR2 = D.reduce(function(s,a){return s+a.arr;},0);
+    return "<strong>👋 Priority order for your portfolio:</strong><br><br>"+
+      "<strong>1. This week — "+redList.length+" red accounts ("+fmt(redList.reduce(function(s,a){return s+a.arr;},0))+" ARR):</strong><br>"+
+      redList.map(function(a){return "🔴 "+a.name+" — "+a.badge+" | "+fmt(a.arr)+" | "+a.renewal;}).join("<br>")+
+      "<br><br><strong>2. This month — "+amberList.length+" amber accounts:</strong><br>"+
+      amberList.map(function(a){return "🟡 "+a.name+" — "+fmt(a.arr)+" | "+a.renewal;}).join("<br>")+
+      "<br><br>Total portfolio: <strong>"+fmt(totalARR2)+"</strong> ARR across "+D.length+" accounts.";
+  }
+
+  // ── HOW MANY ──
+  if(ql.indexOf("how many")>-1||ql.indexOf("count")>-1||ql.indexOf("summary")>-1||ql.indexOf("overview")>-1){
+    var rc=D.filter(function(a){return a.status==="red";}).length;
+    var ac=D.filter(function(a){return a.status==="amber";}).length;
+    var gc=D.filter(function(a){return a.status==="green";}).length;
+    var totARR=D.reduce(function(s,a){return s+a.arr;},0);
+    var renSoon=D.filter(function(a){return daysToRenewal(a.renewal)<180;}).length;
+    return "<strong>Portfolio overview:</strong><br>"+
+      "🔴 "+rc+" red · 🟡 "+ac+" amber · 🟢 "+gc+" green<br>"+
+      "💰 Total ARR: <strong>"+fmt(totARR)+"</strong><br>"+
+      "📅 Renewing within 6 months: <strong>"+renSoon+"</strong>";
+  }
+
+  // ── LIST ALL ──
+  if(ql.indexOf("list all")>-1||ql.indexOf("all account")>-1||ql.indexOf("show all")>-1||ql.indexOf("every account")>-1){
+    return "<strong>All "+D.length+" accounts:</strong><br><br>"+D.map(acctLine).join("<br><br>");
+  }
+
+  // ── CATCH-ALL: show helpful suggestions ──
+  return "I can answer questions about your "+D.length+" accounts. Try:<br><br>"+
+    "• <em>Accounts renewing within 9 months</em><br>"+
+    "• <em>Show me all red accounts</em><br>"+
+    "• <em>Tell me about Ford</em><br>"+
+    "• <em>Top pipeline accounts</em><br>"+
+    "• <em>Dec 2026 renewals</em><br>"+
+    "• <em>What should I do first?</em><br><br>"+
+    "<span style='color:var(--text3);font-size:11px'>For open-ended questions, add an Anthropic API key in ⚙ Settings.</span>";
+}
+
+function sendHAIWithImage(b64, mime){
+  if(!cfg.key){ appendHAIMsg("b","Add your API key in Settings first."); return; }
+  appendHAIMsg("u","[Screenshot uploaded — analysing…]");
+  var typId = "haiTyp_" + Date.now();
+  g("haiMsgs").innerHTML += "<div class='aimsg b' id='" + typId + "'><div class='aiav bot'>🤖</div><div class='typing'><span></span><span></span><span></span></div></div>";
+  scrollHAI();
+  var sys = "You are a Salesforce CSM AI for Informatica. Sharan has uploaded a screenshot. Identify which account it belongs to, extract any usage/metrics/risk data, and summarise the insights. If you can determine updates to an account, end with: __UPDATE__{\"id\":\"account_id\",\"field\":\"risk|activity\",\"value\":\"concise update text\"}__END__\n\nACCOUNTS:\n" + D.map(function(a){return a.id+": "+a.name;}).join(", ");
+  fetch(cfg.ep, {
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01"},
+    body:JSON.stringify({model:cfg.model,max_tokens:1024,system:sys,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mime,data:b64}},{type:"text",text:"Analyse this screenshot in the context of my Informatica CSM portfolio. Extract account info, usage metrics, risks. Offer to update the relevant account."}]}]})
+  }).then(function(r){return r.json();}).then(function(d){
+    var reply = (d.content&&d.content[0]&&d.content[0].text) ? d.content[0].text : "Could not analyse.";
+    haiHist.push({role:"assistant",content:reply});
+    var te = g(typId);
+    if(te) te.outerHTML = formatHAIMsg(reply);
+    scrollHAI();
+  }).catch(function(err){
+    var te = g(typId);
+    if(te) te.outerHTML = "<div class='aimsg b'><div class='aiav bot'>🤖</div><div class='aibubble' style='color:#f87171'>Error: "+err.message+"</div></div>";
+    scrollHAI();
+  });
+}
+
+function formatHAIMsg(text){
+  // Check for update block
+  var updateMatch = text.match(/__UPDATE__({.*?})__END__/s);
+  var cleanText = text.replace(/__UPDATE__.*?__END__/s,"").trim();
+  var html = "<div class='aimsg b'><div class='aiav bot'>🤖</div><div class='aibubble'>" +
+    cleanText.replace(/\n/g,"<br>").replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>");
+  if(updateMatch){
+    try{
+      var upd = JSON.parse(updateMatch[1]);
+      var acct = D.filter(function(a){return a.id===upd.id;})[0];
+      if(acct){
+        html += "<br><button class='apply-update' onclick='applyAccountUpdate(\"" + upd.id + "\",\"" + upd.field + "\",this)' data-val='" + upd.value.replace(/'/g,"&#39;") + "'>✅ Apply to " + acct.name.split(" ")[0] + ": update " + upd.field + "</button>";
+      }
+    }catch(e){}
+  }
+  html += "</div></div>";
+  return html;
+}
+
+function applyAccountUpdate(id, field, btn){
+  var val = btn.getAttribute("data-val");
+  for(var i=0;i<D.length;i++){
+    if(D[i].id === id){
+      if(field === "risk")     D[i].risk = val;
+      if(field === "activity") D[i].activity.unshift("AI Update " + new Date().toLocaleDateString() + ": " + val);
+      if(field === "badge")    D[i].badge = val;
+      if(field === "renewal")  D[i].renewal = val;
+      break;
+    }
+  }
+  btn.textContent = "✓ Applied";
+  btn.style.background = "rgba(16,185,129,.2)";
+  btn.style.cursor = "default";
+  btn.onclick = null;
+  renderGrid();
+}
+
+function appendHAIMsg(role, text){
+  var msgs = g("haiMsgs");
+  if(!msgs) return;
+  msgs.innerHTML += "<div class='aimsg " + role + "'><div class='aiav " + (role==="b"?"bot":"usr") + "'>" + (role==="b"?"🤖":"👤") + "</div><div class='aibubble'>" + text.replace(/\n/g,"<br>") + "</div></div>";
+  scrollHAI();
+}
+function scrollHAI(){ var el = g("haiMsgs"); if(el) el.scrollTop = el.scrollHeight; }
+
+// ── P1/P2 CASE TRACKER ──
+function getCases(id){ return JSON.parse(localStorage.getItem("csm_cases_"+id)||"[]"); }
+function saveCases(id,cases){ localStorage.setItem("csm_cases_"+id,JSON.stringify(cases)); }
+
+function renderSupportPane(){
+  var a = cur;
+  var cases = getCases(a.id);
+  var acts = a.activity.length
+    ? a.activity.map(function(t){ return "<div class='arow'>"+t+"</div>"; }).join("")
+    : "<div class='arow empty'>No recent activity logged.</div>";
+
+  var casesHtml = cases.length
+    ? cases.map(function(c,i){
+        var slackTag = c.slackSent ? "<span class='slack-sent'>✓ Slack sent</span>" : (c.slackFail ? "<span class='slack-fail'>⚠ Slack failed</span>" : "");
+        return "<div class='case-row "+c.priority.toLowerCase()+"'>" +
+          "<div class='case-badge "+(c.priority==="P1"?"p1b":"p2b")+"'>"+c.priority+"</div>" +
+          "<div style='flex:1'><div class='case-title'>"+c.subject+"</div>" +
+          "<div class='case-meta'>"+c.number+" · "+c.logged+" · "+c.status+" · "+c.desc+""+slackTag+"</div></div>" +
+          "<div style='display:flex;gap:6px;flex-shrink:0'>" +
+          (!c.slackSent ? "<button class='btn btn-ghost' style='font-size:10px;padding:4px 10px' onclick='notifySlack("+i+")'>📢 Slack</button>" : "") +
+          "<button class='btn btn-ghost' style='font-size:10px;padding:4px 10px;color:#ef4444' onclick='closeCase("+i+")'>Close</button>" +
+          "</div></div>";
+      }).join("")
+    : "<div class='empty' style='padding:12px 0'>No P1/P2 cases logged.</div>";
+
+  var el = g("pane-support");
+  el.innerHTML =
+    // SF live check
+    "<div class='scard'><div class='sc-head' style='display:flex;align-items:center;justify-content:space-between'>Live Cases<button class='btn btn-ghost' style='font-size:10px;padding:4px 12px' onclick='checkSFCases()'>🔄 Check Salesforce</button></div>" +
+    "<div id='sfCaseResult' style='font-size:12px;color:var(--text3);font-style:italic'>Click to check for open cases in Salesforce.</div></div>" +
+    // Logged P1/P2
+    "<div class='scard'><div class='sc-head' style='display:flex;align-items:center;justify-content:space-between'>P1/P2 Cases <span style='background:rgba(239,68,68,.1);color:#ef4444;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700'>"+(cases.filter(function(c){return c.status!=="Closed";}).length)+" Open</span></div>" +
+    casesHtml + "</div>" +
+    // Log new case
+    "<div class='scard'><div class='sc-head'>Log New Case</div>" +
+    "<div class='frow' style='max-width:100%;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px'>" +
+    "<div class='fg'><label>Case Number</label><input class='fin' id='cNum' placeholder='CS-12345'></div>" +
+    "<div class='fg'><label>Subject</label><input class='fin' id='cSubj' placeholder='Integration job failing…'></div>" +
+    "<div class='fg'><label>Short Description</label><input class='fin' id='cDesc' placeholder='Impact and details…'></div></div>" +
+    "<div style='display:flex;gap:8px'>" +
+    "<button class='btn' style='background:rgba(239,68,68,.15);color:#ef4444;border:1px solid rgba(239,68,68,.3)' onclick='logCase(\"P1\")'>🔴 Log P1</button>" +
+    "<button class='btn' style='background:rgba(245,158,11,.15);color:#d97706;border:1px solid rgba(245,158,11,.3)' onclick='logCase(\"P2\")'>🟡 Log P2</button>" +
+    "</div></div>" +
+    // Support summary
+    "<div class='scard'><div class='sc-head'>Support Summary</div><div class='arow'>"+a.support+"</div></div>" +
+    "<div class='scard'><div class='sc-head'>Recent Activity</div>"+acts+"</div>";
+}
+
+function logCase(priority){
+  var num = g("cNum").value.trim() || ("CS-"+Date.now().toString().slice(-5));
+  var subj = g("cSubj").value.trim();
+  var desc = g("cDesc").value.trim();
+  if(!subj){ alert("Enter a subject."); return; }
+  var cases = getCases(cur.id);
+  var newCase = {
+    priority:priority, number:num, subject:subj, desc:desc,
+    status:"Open", logged:new Date().toLocaleString(),
+    slackSent:false, slackFail:false
+  };
+  cases.unshift(newCase);
+  saveCases(cur.id, cases);
+  // Auto notify Slack
+  sendCaseToSlack(cur, newCase, 0);
+  renderSupportPane();
+}
+
+function closeCase(idx){
+  var cases = getCases(cur.id);
+  if(cases[idx]) cases[idx].status = "Closed";
+  saveCases(cur.id, cases);
+  renderSupportPane();
+}
+
+function notifySlack(idx){
+  var cases = getCases(cur.id);
+  if(cases[idx]) sendCaseToSlack(cur, cases[idx], idx);
+}
+
+function sendCaseToSlack(acct, c, idx){
+  if(!cfg.slackWebhook){ return; }
+  var emoji = c.priority === "P1" ? "🚨" : "⚡";
+  var color = c.priority === "P1" ? "#ef4444" : "#f59e0b";
+  var payload = {
+    attachments:[{
+      color: color,
+      blocks:[
+        {type:"header",text:{type:"plain_text",text: emoji + " " + c.priority + " Case — " + acct.name}},
+        {type:"section",fields:[
+          {type:"mrkdwn",text:"*Account:*\n"+acct.name+" ("+acct.arr.toLocaleString()+" ARR)"},
+          {type:"mrkdwn",text:"*Case:*\n"+c.number},
+          {type:"mrkdwn",text:"*Priority:*\n"+c.priority},
+          {type:"mrkdwn",text:"*Renewal:*\n"+acct.renewal}
+        ]},
+        {type:"section",text:{type:"mrkdwn",text:"*Subject:* "+c.subject+"\n*Details:* "+(c.desc||"—")}},
+        {type:"section",text:{type:"mrkdwn",text:"*Risk Context:* "+acct.risk.substring(0,200)}},
+        {type:"context",elements:[{type:"mrkdwn",text:"Logged by "+cfg.name+" via Sharan Dashboard · "+c.logged}]}
+      ]
+    }]
+  };
+  fetch(cfg.slackWebhook, {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  }).then(function(r){
+    var cases = getCases(acct.id);
+    if(cases[idx]){ cases[idx].slackSent = r.ok; cases[idx].slackFail = !r.ok; saveCases(acct.id,cases); }
+    renderSupportPane();
+  }).catch(function(){
+    var cases = getCases(acct.id);
+    if(cases[idx]){ cases[idx].slackFail = true; saveCases(acct.id,cases); }
+    renderSupportPane();
+  });
+}
+
+function checkSFCases(){
+  var el = g("sfCaseResult");
+  if(el) el.innerHTML = "<span style='color:var(--text3)'>Checking Salesforce…</span>";
+  // Query SF for P1/P2 cases on this account name
+  var acctName = cur.name.replace(/'/g,"\\'");
+  var query = "SELECT CaseNumber,Subject,Priority,Status,Description,CreatedDate FROM Case WHERE Priority IN ('P1','P2') AND Account.Name LIKE '%" + acctName.split(" ")[0] + "%' AND IsClosed=false ORDER BY CreatedDate DESC LIMIT 10";
+  var cmd = "sf data query --query \"" + query + "\" --target-org infa --json 2>/dev/null";
+  // Can't run bash from browser — show instruction
+  if(el) el.innerHTML = "<div style='font-size:12px;color:var(--text3);padding:8px;background:var(--bg3);border-radius:8px;margin-top:4px'>" +
+    "Run in terminal to check live cases:<br><code style='font-size:11px;color:#4f6ef7'>sf data query --query \"SELECT CaseNumber,Subject,Priority,Status FROM Case WHERE Priority IN ('P1','P2') AND Account.Name LIKE '%" + cur.name.split(" ")[0] + "%' AND IsClosed=false\" --target-org infa</code></div>";
+}
+
+// ── SETTINGS ──
+function openSettings(){
+  g("s-key").value   = cfg.key;
+  g("s-ep").value    = cfg.ep;
+  g("s-model").value = cfg.model;
+  g("s-name").value  = cfg.name;
+  g("s-slack").value = cfg.slackWebhook;
+  g("settingsModal").classList.add("on");
+}
+function closeSettings(){ g("settingsModal").classList.remove("on"); }
+function saveSettings(){
+  cfg.key          = g("s-key").value.trim();
+  cfg.ep           = g("s-ep").value.trim()    || "https://api.anthropic.com/v1/messages";
+  cfg.model        = g("s-model").value.trim() || "claude-opus-4-5";
+  cfg.name         = g("s-name").value.trim()  || "You";
+  cfg.slackWebhook = g("s-slack").value.trim();
+  localStorage.setItem("csm_key",   cfg.key);
+  localStorage.setItem("csm_ep",    cfg.ep);
+  localStorage.setItem("csm_model", cfg.model);
+  localStorage.setItem("csm_name",  cfg.name);
+  localStorage.setItem("csm_slack", cfg.slackWebhook);
+  closeSettings();
+}
+g("settingsModal").addEventListener("click", function(e){
+  if(e.target === g("settingsModal")) closeSettings();
+});
+
+// ── INIT ──
+applyTheme();
+renderGrid();
+</script>
+</body>
+</html>
