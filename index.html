@@ -247,7 +247,11 @@ select.ctsel{background:var(--bg3);border:1px solid var(--border2);border-radius
 .aimessages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-bottom:12px}
 .aimsg{display:flex;gap:10px;align-items:flex-start}
 .aimsg.u{flex-direction:row-reverse}
-.aibubble{max-width:78%;padding:12px 16px;border-radius:12px;font-size:13px;line-height:1.65}
+.aibubble{max-width:88%;padding:12px 16px;border-radius:12px;font-size:13px;line-height:1.65}
+.hai-rich{max-width:96%!important;padding:10px 14px}
+.hai-rich table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+.hai-rich th,.hai-rich td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--border)}
+.hai-rich th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--text4);background:var(--bg3)}
 .aimsg.b .aibubble{background:var(--ai-bubble-bot);border:1px solid var(--border2);color:var(--text2);border-radius:4px 12px 12px 12px;transition:background .25s}
 .aimsg.u .aibubble{background:#1e3a8a;color:#e0e7ff;border-radius:12px 4px 12px 12px}
 body.light .aimsg.u .aibubble{background:#3b5bdb;color:#fff}
@@ -1584,56 +1588,38 @@ function buildPortfolioContext(){
 
 function sendHAI(preset){
   var inp = g("haiIn");
-  var msg = preset || (inp ? inp.value.trim() : "");
+  var msg = (preset || (inp ? inp.value.trim() : "")).trim();
   if(!msg) return;
-  if(inp) inp.value = "";
-  haiHist.push({role:"user",content:msg});
-  appendHAIMsg("u", msg);
+  if(inp){ inp.value = ""; inp.style.height = ""; }
+
+  // Show user message
+  haiAddMsg("u", msg);
+
+  // Show typing dots
+  var typId = "haiTyp" + Date.now();
+  g("haiMsgs").insertAdjacentHTML("beforeend",
+    "<div class='aimsg b' id='"+typId+"'><div class='aiav bot'>🤖</div><div class='typing'><span></span><span></span><span></span></div></div>");
   scrollHAI();
 
-  // Try local smart engine first; fall back to Claude API if key is set
+  // Run local engine
   var localReply = localAIAnswer(msg);
-  if(localReply){
-    setTimeout(function(){
-      haiHist.push({role:"assistant",content:localReply});
-      g("haiMsgs").innerHTML += formatHAIMsg(localReply);
-      scrollHAI();
-    }, 220);
-    return;
-  }
+  setTimeout(function(){
+    var el = g(typId);
+    if(!el) return;
+    haiHist.push({role:"user", content:msg});
+    haiHist.push({role:"assistant", content:localReply});
+    el.outerHTML = "<div class='aimsg b'><div class='aiav bot'>🤖</div><div class='aibubble hai-rich'>" + localReply + "</div></div>";
+    scrollHAI();
+  }, 180);
+}
 
-  // Claude API path (needs API key)
-  if(!cfg.key){
-    var hint = "<br><br><span style='color:var(--text3);font-size:11px'>For open-ended questions, add your Anthropic API key in ⚙ Settings.</span>";
-    setTimeout(function(){
-      g("haiMsgs").innerHTML += formatHAIMsg("I can answer questions about your 24 accounts — try asking about renewals, ARR, risk, pipeline, or a specific account name." + hint);
-      scrollHAI();
-    }, 150);
-    return;
-  }
-
-  var typId = "haiTyp_" + Date.now();
-  g("haiMsgs").innerHTML += "<div class='aimsg b' id='" + typId + "'><div class='aiav bot'>🤖</div><div class='typing'><span></span><span></span><span></span></div></div>";
+function haiAddMsg(role, text){
+  var avatar = role === "b"
+    ? "<div class='aiav bot'>🤖</div>"
+    : "<div class='aiav usr' style='background:linear-gradient(135deg,#4f6ef7,#9f7aea);color:#fff'>"+cfg.name.charAt(0).toUpperCase()+"</div>";
+  g("haiMsgs").insertAdjacentHTML("beforeend",
+    "<div class='aimsg "+role+"'>"+avatar+"<div class='aibubble'>"+text.replace(/</g,"&lt;").replace(/>/g,"&gt;")+"</div></div>");
   scrollHAI();
-  var sys = "You are a Salesforce CSM AI for Informatica, helping Sharan manage Alka Mathew's portfolio. You know all 24 accounts. When the user mentions or uploads data about a specific account, offer to update that account's information by ending your response with a JSON block: __UPDATE__{\"id\":\"account_id\",\"field\":\"risk|activity|badge|renewal\",\"value\":\"new value\"}__END__ — only include this if you have concrete data to update.\n\nPORTFOLIO:\n" + buildPortfolioContext();
-  var btn = g("haiSend"); if(btn) btn.disabled = true;
-  fetch(cfg.ep, {
-    method:"POST",
-    headers:{"Content-Type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01"},
-    body:JSON.stringify({model:cfg.model,max_tokens:1024,system:sys,messages:haiHist})
-  }).then(function(r){return r.json();}).then(function(d){
-    var reply = (d.content&&d.content[0]&&d.content[0].text) ? d.content[0].text : (d.error?"Error: "+d.error.message:"No response.");
-    haiHist.push({role:"assistant",content:reply});
-    var te = g(typId);
-    if(te) te.outerHTML = formatHAIMsg(reply);
-    var b2 = g("haiSend"); if(b2) b2.disabled = false;
-    scrollHAI();
-  }).catch(function(err){
-    var te = g(typId);
-    if(te) te.outerHTML = "<div class='aimsg b'><div class='aiav bot'>🤖</div><div class='aibubble' style='color:#f87171'>Network error — are you on a local file? Try running the dashboard via a local server, or check your API key in ⚙ Settings. (" + err.message + ")</div></div>";
-    var b2 = g("haiSend"); if(b2) b2.disabled = false;
-    scrollHAI();
-  });
 }
 
 // ── LOCAL SMART AI ENGINE ──
@@ -1914,7 +1900,8 @@ function applyAccountUpdate(id, field, btn){
 function appendHAIMsg(role, text){
   var msgs = g("haiMsgs");
   if(!msgs) return;
-  msgs.innerHTML += "<div class='aimsg " + role + "'><div class='aiav " + (role==="b"?"bot":"usr") + "'>" + (role==="b"?"🤖":"👤") + "</div><div class='aibubble'>" + text.replace(/\n/g,"<br>") + "</div></div>";
+  var avatar = role === "b" ? "<div class='aiav bot'>🤖</div>" : "<div class='aiav usr' style='background:linear-gradient(135deg,#4f6ef7,#9f7aea);color:#fff'>"+cfg.name.charAt(0).toUpperCase()+"</div>";
+  msgs.insertAdjacentHTML("beforeend", "<div class='aimsg "+role+"'>"+avatar+"<div class='aibubble hai-rich'>"+text+"</div></div>");
   scrollHAI();
 }
 function scrollHAI(){ var el = g("haiMsgs"); if(el) el.scrollTop = el.scrollHeight; }
