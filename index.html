@@ -853,6 +853,9 @@ function getQuarterLabel(renewal){
       return "Q"+(Math.floor(i/3)+1)+" "+yr;
     }
   }
+  // year-only e.g. "2028"
+  var yOnly=renewal.match(/^(\d{4})$/);
+  if(yOnly) return yOnly[1];
   return null;
 }
 
@@ -871,7 +874,10 @@ function renderAdvFilter(){
   _afInds=Object.keys(indMap).sort();
   var qMap={};
   D.forEach(function(a){var ql=getQuarterLabel(a.renewal); if(ql) qMap[ql]=true;});
-  var qList=Object.keys(qMap).sort();
+  var qList=Object.keys(qMap).sort(function(a,b){
+    function qs(s){var m=s.match(/Q(\d+)\s+(\d+)/);if(m)return parseInt(m[2])*4+parseInt(m[1]);var y=s.match(/^(\d{4})$/);return y?parseInt(y[1])*4:9999;}
+    return qs(a)-qs(b);
+  });
   var statusDefs=[{key:"red",label:"🔴 Critical"},{key:"amber",label:"🟡 Action Needed"},{key:"green",label:"🟢 Stable"}];
   var arrOpts=[
     {label:"All ARR",min:0,max:0},
