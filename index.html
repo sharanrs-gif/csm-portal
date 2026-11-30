@@ -251,6 +251,11 @@ body.light .spill.g{background:rgba(16,185,129,.1);color:#047857}
 textarea.cinput{width:100%;background:var(--cin-bg);border:1px solid var(--border2);border-radius:9px;padding:12px 14px;color:var(--text);font-size:13px;resize:vertical;min-height:80px;outline:none;font-family:inherit;line-height:1.5;transition:background .25s,border .25s}
 textarea.cinput:focus{border-color:#4f6ef7}
 .cmt-actions{display:flex;gap:8px;margin-top:10px;align-items:center}
+.cmt-edit-btn{background:transparent;border:none;cursor:pointer;font-size:11px;color:var(--text4);padding:2px 7px;border-radius:6px;transition:background .15s,color .15s}
+.cmt-edit-btn:hover{background:var(--border2);color:var(--text)}
+.cmt-del-btn{background:transparent;border:none;cursor:pointer;font-size:11px;color:var(--text5);padding:2px 7px;border-radius:6px;transition:background .15s,color .15s}
+.cmt-del-btn:hover{background:#fee2e2;color:#ef4444}
+.cmt-btn-row{display:flex;gap:4px;margin-left:auto;align-items:center}
 select.ctsel{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:7px 12px;color:var(--text2);font-size:12px;cursor:pointer;outline:none}
 
 /* AI */
@@ -1200,11 +1205,13 @@ function renderComments(){
   var list = comments[cur.id] || [];
   var cmtHtml = list.length === 0
     ? "<p style='color:var(--text5);font-size:13px;font-style:italic;margin-bottom:16px'>No comments yet.</p>"
-    : list.map(function(c){
-        return "<div class='cmt'><div class='cmt-head'><div class='cmt-av'>" + c.author.charAt(0).toUpperCase() + "</div>" +
+    : list.map(function(c, i){
+        return "<div class='cmt' id='cmt-"+i+"'><div class='cmt-head'><div class='cmt-av'>" + c.author.charAt(0).toUpperCase() + "</div>" +
           "<span class='cmt-author'>" + c.author + "</span><span class='cmt-time'>" + c.time + "</span>" +
-          "<span class='cmt-type ct-" + c.type + "'>" + c.type + "</span></div>" +
-          "<div class='cmt-body'>" + c.text + "</div></div>";
+          "<span class='cmt-type ct-" + c.type + "'>" + c.type + "</span>" +
+          "<div class='cmt-btn-row'><button class='cmt-edit-btn' onclick='editComment("+i+")'>✏ Edit</button>" +
+          "<button class='cmt-del-btn' onclick='deleteComment("+i+")'>✕</button></div></div>" +
+          "<div class='cmt-body' id='cmt-body-"+i+"'>" + c.text + "</div></div>";
       }).join("");
   g("pane-comments").innerHTML =
     "<div class='cmtwrap'>" + cmtHtml +
@@ -1222,6 +1229,41 @@ function addComment(){
   if(!t) return;
   if(!comments[cur.id]) comments[cur.id] = [];
   comments[cur.id].unshift({ author: cfg.name, time: new Date().toLocaleString(), text: t, type: type });
+  localStorage.setItem("csm_comments", JSON.stringify(comments));
+  renderComments();
+}
+
+function editComment(i){
+  var list = comments[cur.id] || [];
+  var c = list[i];
+  var bodyEl = document.getElementById("cmt-body-"+i);
+  if(!bodyEl) return;
+  bodyEl.innerHTML =
+    "<textarea class='cinput' id='cmt-edit-ta-"+i+"' style='min-height:70px;margin-top:6px'>"+c.text+"</textarea>" +
+    "<div class='cmt-actions'>" +
+    "<button class='btn btn-blue' style='font-size:11px;padding:4px 14px' onclick='saveComment("+i+")'>Save</button>" +
+    "<button class='btn btn-ghost' style='font-size:11px;padding:4px 14px' onclick='renderComments()'>Cancel</button>" +
+    "</div>";
+}
+
+function saveComment(i){
+  var ta = document.getElementById("cmt-edit-ta-"+i);
+  if(!ta) return;
+  var newText = ta.value.trim();
+  if(!newText) return;
+  var list = comments[cur.id] || [];
+  list[i].text = newText;
+  list[i].edited = new Date().toLocaleString();
+  comments[cur.id] = list;
+  localStorage.setItem("csm_comments", JSON.stringify(comments));
+  renderComments();
+}
+
+function deleteComment(i){
+  if(!confirm("Delete this comment?")) return;
+  var list = comments[cur.id] || [];
+  list.splice(i, 1);
+  comments[cur.id] = list;
   localStorage.setItem("csm_comments", JSON.stringify(comments));
   renderComments();
 }
