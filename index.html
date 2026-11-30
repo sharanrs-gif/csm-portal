@@ -80,6 +80,30 @@ body.light .fpill.f-amber.on{background:#d97706}
 body.light .fpill.f-green.on{background:#059669}
 
 /* EXCEL TABLE */
+.rq-widget{padding:16px 32px;border-bottom:1px solid var(--border);background:var(--bg);transition:background .25s}
+.rq-inner{display:flex;gap:24px;align-items:flex-start}
+.rq-chart{flex-shrink:0;position:relative;width:120px;height:120px}
+.rq-chart-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.rq-chart-val{font-size:16px;font-weight:800;color:var(--text)}
+.rq-chart-sub{font-size:9px;color:var(--text4);text-transform:uppercase;letter-spacing:.5px}
+.rq-table{flex:1}
+.rq-head{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text4);padding:0 0 8px;display:grid;grid-template-columns:90px 1fr 1fr 24px;gap:8px;border-bottom:1px solid var(--border)}
+.rq-row{display:grid;grid-template-columns:90px 1fr 1fr 24px;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer;border-radius:6px;transition:background .15s;align-items:center}
+.rq-row:hover{background:var(--row-hover)}
+.rq-q{font-size:12px;font-weight:700;color:var(--text)}
+.rq-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;display:inline-block;margin-right:6px}
+.rq-count{font-size:12px;color:var(--text3)}
+.rq-arr{font-size:12px;font-weight:700;color:#4f6ef7}
+.rq-chevron{font-size:11px;color:var(--text4);transition:transform .2s;text-align:center}
+.rq-chevron.open{transform:rotate(90deg)}
+.rq-total-row{display:grid;grid-template-columns:90px 1fr 1fr 24px;gap:8px;padding:8px 0 0;align-items:center}
+.rq-expanded{padding:10px 0 4px;display:none}
+.rq-expanded.show{display:block}
+.rq-acct-row{display:flex;align-items:center;gap:10px;padding:5px 8px;border-radius:7px;cursor:pointer;transition:background .15s;font-size:12px}
+.rq-acct-row:hover{background:var(--row-hover)}
+.rq-acct-name{flex:1;font-weight:600;color:var(--text2)}
+.rq-acct-ren{color:var(--text4);font-size:11px;width:68px}
+.rq-acct-arr{font-weight:700;color:#4f6ef7;width:80px;text-align:right}
 .sheet-toolbar{padding:10px 24px;display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-bottom:1px solid var(--border)}
 .sheet-wrap{padding:0 24px 32px;overflow-x:auto;background:var(--bg);transition:background .25s}
 .sheet{width:100%;border-collapse:separate;border-spacing:0;font-size:12px}
@@ -430,6 +454,8 @@ textarea.transcript-in:focus{border-color:#4f6ef7}
     <button class="fpill f-amber" onclick="setFilter('amber',this)">🟡 Action Needed · 11</button>
     <button class="fpill f-green" onclick="setFilter('green',this)">🟢 Stable · 9</button>
   </div>
+  <div class="rq-widget" id="rqWidget"></div>
+
   <div class="sheet-toolbar">
     <span style="font-size:11px;color:var(--text4)" id="countLabel">Showing 24 accounts</span>
     <div style="display:flex;gap:8px">
@@ -2116,9 +2142,112 @@ g("settingsModal").addEventListener("click", function(e){
   if(e.target === g("settingsModal")) closeSettings();
 });
 
+// ── RENEWAL QUARTER WIDGET ──
+var rqOpen = null;
+
+function getRenewalQuarters(){
+  var mArr=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var now=new Date();
+  var cq=Math.floor(now.getMonth()/3);
+  var cy=now.getFullYear();
+  var colors=["#ef4444","#f59e0b","#4f6ef7","#10b981"];
+  var qs=[];
+  for(var i=0;i<3;i++){
+    var qi=(cq+i)%4; var yi=cy+Math.floor((cq+i)/4);
+    var label="Q"+(qi+1)+" "+yi;
+    var accts=D.filter(function(a){
+      for(var mi=0;mi<mArr.length;mi++){
+        if(a.renewal.indexOf(mArr[mi])>-1){
+          var ym=a.renewal.match(/\d{4}/); var yr=ym?parseInt(ym[0]):2027;
+          return yr===yi && Math.floor(mi/3)===qi;
+        }
+      }
+      return false;
+    });
+    qs.push({label:label,accts:accts,total:accts.reduce(function(s,a){return s+a.arr;},0),color:colors[i]});
+  }
+  return qs;
+}
+
+function donutSVG(qs){
+  var total=qs.reduce(function(s,q){return s+q.total;},0);
+  if(!total) return "";
+  var r=52,ri=34,cx=60,cy=60,angle=-Math.PI/2,paths="";
+  qs.forEach(function(q){
+    if(!q.total) return;
+    var sweep=(q.total/total)*2*Math.PI;
+    var x1=cx+r*Math.cos(angle),y1=cy+r*Math.sin(angle);
+    var x2=cx+r*Math.cos(angle+sweep),y2=cy+r*Math.sin(angle+sweep);
+    var xi1=cx+ri*Math.cos(angle+sweep),yi1=cy+ri*Math.sin(angle+sweep);
+    var xi2=cx+ri*Math.cos(angle),yi2=cy+ri*Math.sin(angle);
+    var la=sweep>Math.PI?1:0;
+    paths+="<path d='M "+x1+" "+y1+" A "+r+" "+r+" 0 "+la+" 1 "+x2+" "+y2+" L "+xi1+" "+yi1+" A "+ri+" "+ri+" 0 "+la+" 0 "+xi2+" "+yi2+" Z' fill='"+q.color+"' opacity='.88'/>";
+    angle+=sweep;
+  });
+  return "<svg width='120' height='120' viewBox='0 0 120 120'>"+paths+"</svg>";
+}
+
+function renderRQWidget(){
+  var el=g("rqWidget"); if(!el) return;
+  var qs=getRenewalQuarters();
+  var grandTotal=qs.reduce(function(s,q){return s+q.total;},0);
+  var grandAccts=qs.reduce(function(s,q){return s+q.accts.length;},0);
+
+  var rows=qs.map(function(q,i){
+    var expanded=rqOpen===q.label;
+    var acctRows=q.accts.map(function(a){
+      var sico=a.status==="red"?"🔴":a.status==="amber"?"🟡":"🟢";
+      return "<div class='rq-acct-row' onclick='openDetail(\""+a.id+"\")'>"+
+        "<span style='font-size:13px'>"+sico+"</span>"+
+        "<span class='rq-acct-name'>"+a.emoji+" "+a.name+"</span>"+
+        "<span class='rq-acct-ren'>"+a.renewal+"</span>"+
+        "<span class='rq-acct-arr'>"+fmt(a.arr)+"</span>"+
+        "<span class='spill "+a.status.charAt(0)+"' style='font-size:10px;flex-shrink:0'>"+a.badge+"</span>"+
+      "</div>";
+    }).join("");
+    return "<div>"+
+      "<div class='rq-row' onclick='toggleRQ(\""+q.label+"\")'>"+
+        "<span class='rq-q'><span class='rq-dot' style='background:"+q.color+"'></span>"+q.label+"</span>"+
+        "<span class='rq-count'>"+q.accts.length+" account"+(q.accts.length!==1?"s":"")+"</span>"+
+        "<span class='rq-arr'>"+fmt(q.total)+"</span>"+
+        "<span class='rq-chevron"+(expanded?" open":"")+"' id='rqchev_"+i+"'>›</span>"+
+      "</div>"+
+      "<div class='rq-expanded"+(expanded?" show":"")+"' id='rqexp_"+i+"'>"+
+        (q.accts.length?acctRows:"<div style='padding:8px 10px;font-size:12px;color:var(--text4)'>No accounts renewing this quarter.</div>")+
+      "</div>"+
+    "</div>";
+  }).join("");
+
+  el.innerHTML="<div class='rq-inner'>"+
+    "<div class='rq-chart'>"+donutSVG(qs)+
+      "<div class='rq-chart-label'>"+
+        "<div class='rq-chart-val'>"+grandAccts+"</div>"+
+        "<div class='rq-chart-sub'>renewing</div>"+
+      "</div>"+
+    "</div>"+
+    "<div class='rq-table'>"+
+      "<div style='font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px'>📅 Upcoming Renewals — Next 3 Quarters</div>"+
+      "<div class='rq-head'><span>Quarter</span><span>Accounts</span><span>Total ARR</span><span></span></div>"+
+      rows+
+      "<div class='rq-total-row' style='border-top:2px solid var(--border2);margin-top:4px;padding-top:8px'>"+
+        "<span style='font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px'>Combined</span>"+
+        "<span style='font-size:12px;font-weight:700;color:var(--text3)'>"+grandAccts+" accounts</span>"+
+        "<span style='font-size:13px;font-weight:800;color:#4f6ef7'>"+fmt(grandTotal)+"</span>"+
+        "<span></span>"+
+      "</div>"+
+    "</div>"+
+  "</div>";
+}
+
+function toggleRQ(label){
+  rqOpen = rqOpen===label ? null : label;
+  renderRQWidget();
+}
+
 // ── INIT ──
 applyTheme();
 renderGrid();
+renderRQWidget();
 </script>
 </body>
 </html>
