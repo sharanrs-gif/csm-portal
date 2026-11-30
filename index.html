@@ -1638,40 +1638,68 @@ function sendHAI(preset){
 
 // ── LOCAL SMART AI ENGINE ──
 function localAIAnswer(q){
-  var ql = q.toLowerCase();
+  var ql = q.toLowerCase().replace(/[^a-z0-9\s]/g," ");
 
-  // Sort renewals by date helper
   function renewalSort(a,b){ return daysToRenewal(a.renewal)-daysToRenewal(b.renewal); }
 
-  // Format a single account as a rich summary line
+  // Rich single-line summary
   function acctLine(a){
     var pip = pipTotal(a);
     var d = daysToRenewal(a.renewal);
-    var urgency = d<60?"<span style='color:#ef4444;font-weight:700'> ⚠ "+Math.round(d)+"d</span>":d<120?"<span style='color:#f59e0b;font-weight:600'> "+Math.round(d)+"d</span>":"";
-    return "<strong>"+a.emoji+" "+a.name+"</strong> — "+a.badge+" | ARR: "+fmt(a.arr)+" | Renewal: "+a.renewal+urgency+(pip>0?" | Pipeline: "+fmt(pip):"")+"<br><span style='color:var(--text3);font-size:11px'>"+a.risk.substring(0,130)+(a.risk.length>130?"…":"")+"</span>";
+    var urg = d<60?"<span style='color:#ef4444;font-weight:700'> ⚠ "+Math.round(d)+"d</span>":d<120?"<span style='color:#f59e0b;font-weight:600'> "+Math.round(d)+"d</span>":"";
+    return "<strong>"+a.emoji+" "+a.name+"</strong> — "+a.badge+" | ARR: "+fmt(a.arr)+" | Renewal: "+a.renewal+urg+(pip>0?" | Pipeline: "+fmt(pip):"")+"<br><span style='color:var(--text3);font-size:11px'>"+a.risk.substring(0,130)+"</span>";
   }
 
-  // ── RELATIVE DATE RANGE: "within X months/weeks/days", "next X months", "in the next X" ──
-  var rangeMatch = ql.match(/(?:within|next|in(?:\s+the\s+next)?)\s+(\d+)\s*(month|week|day)/);
-  var isRenewalQuery = ql.indexOf("renew")>-1||ql.indexOf("expir")>-1||ql.indexOf("due")>-1||ql.indexOf("upcoming")>-1;
-  if(rangeMatch && isRenewalQuery){
-    var num = parseInt(rangeMatch[1]);
-    var unit = rangeMatch[2];
+  // Table format for renewal lists (name | date | ARR | days)
+  function renewalTable(list, title){
+    var total = list.reduce(function(s,a){return s+a.arr;},0);
+    var rows = list.map(function(a,i){
+      var d = daysToRenewal(a.renewal);
+      var dStr = isFinite(d) ? Math.round(d)+"d" : "—";
+      var dColor = d<60?"color:#ef4444":d<120?"color:#f59e0b":"color:var(--text3)";
+      return "<tr style='border-bottom:1px solid var(--border)'>" +
+        "<td style='padding:7px 10px;font-size:11px;color:var(--text4)'>"+(i+1)+"</td>"+
+        "<td style='padding:7px 10px;font-weight:600;color:var(--text)'>" +a.emoji+" "+a.name+"</td>"+
+        "<td style='padding:7px 10px;color:var(--text3)'>"+a.renewal+"</td>"+
+        "<td style='padding:7px 10px;font-weight:700;color:#4f6ef7'>"+fmt(a.arr)+"</td>"+
+        "<td style='padding:7px 10px;font-size:11px;"+dColor+"'>"+dStr+"</td>"+
+        "<td style='padding:7px 10px'><span class='spill "+a.status.charAt(0)+"' style='font-size:10px'>"+a.badge+"</span></td>"+
+      "</tr>";
+    }).join("");
+    return "<strong>"+title+" ("+list.length+")</strong><br><br>"+
+      "<div style='overflow-x:auto'><table style='width:100%;border-collapse:collapse;font-size:12px'>"+
+      "<thead><tr style='background:var(--bg3)'>"+
+      "<th style='padding:6px 10px;text-align:left;color:var(--text4);font-size:10px'>#</th>"+
+      "<th style='padding:6px 10px;text-align:left;color:var(--text4);font-size:10px'>ACCOUNT</th>"+
+      "<th style='padding:6px 10px;text-align:left;color:var(--text4);font-size:10px'>RENEWAL DATE</th>"+
+      "<th style='padding:6px 10px;text-align:left;color:var(--text4);font-size:10px'>ARR</th>"+
+      "<th style='padding:6px 10px;text-align:left;color:var(--text4);font-size:10px'>DAYS LEFT</th>"+
+      "<th style='padding:6px 10px;text-align:left;color:var(--text4);font-size:10px'>STATUS</th>"+
+      "</tr></thead><tbody>"+rows+"</tbody>"+
+      "<tfoot><tr style='background:var(--bg3)'>"+
+      "<td colspan='3' style='padding:8px 10px;font-size:11px;font-weight:700;color:var(--text3)'>TOTAL ("+list.length+" accounts)</td>"+
+      "<td style='padding:8px 10px;font-weight:800;color:#4f6ef7'>"+fmt(total)+"</td>"+
+      "<td colspan='2'></td></tr></tfoot></table></div>";
+  }
+
+  // ── DETECT RANGE: "X months", "X weeks", "X days" anywhere in query ──
+  var numMatch = ql.match(/(\d+)\s*(month|week|day)/);
+  var isRenQ = /renew|expir|due|upcoming|renewal/.test(ql);
+  if(numMatch && isRenQ){
+    var num = parseInt(numMatch[1]);
+    var unit = numMatch[2];
     var limitDays = unit.indexOf("month")>-1 ? num*30.5 : unit.indexOf("week")>-1 ? num*7 : num;
     var upcoming = D.filter(function(a){ var d=daysToRenewal(a.renewal); return d>=0 && d<=limitDays; }).sort(renewalSort);
     if(!upcoming.length) return "No accounts renewing within the next "+num+" "+unit+"s.";
-    var atRiskArr = upcoming.reduce(function(s,a){return s+a.arr;},0);
-    return "<strong>📅 "+upcoming.length+" accounts renewing within "+num+" "+unit+(num>1?"s":"")+":</strong>  <span style='color:var(--text3);font-size:11px'>"+fmt(atRiskArr)+" ARR at stake</span><br><br>"+
-      upcoming.map(acctLine).join("<br><br>");
+    return renewalTable(upcoming, "📅 Accounts renewing within "+num+" "+unit+(num>1?"s":""));
   }
 
-  // ── SPECIFIC ACCOUNT LOOKUP ──
+  // ── SPECIFIC ACCOUNT LOOKUP (try account name anywhere in query) ──
   var matchedAcct = null;
   for(var i=0;i<D.length;i++){
-    var nm = D[i].name.toLowerCase();
-    // Try full name match first, then word-by-word
+    var nm = D[i].name.toLowerCase().replace(/[^a-z0-9\s]/g," ");
     if(ql.indexOf(nm)>-1){ matchedAcct = D[i]; break; }
-    var parts = nm.split(/[\s,\/\-]+/);
+    var parts = nm.split(/\s+/);
     for(var j=0;j<parts.length;j++){
       if(parts[j].length>3 && ql.indexOf(parts[j])>-1){ matchedAcct = D[i]; break; }
     }
@@ -1680,127 +1708,146 @@ function localAIAnswer(q){
   if(matchedAcct){
     var a = matchedAcct;
     var pip2 = pipTotal(a);
+    var d2 = daysToRenewal(a.renewal);
     var oppList = a.opps.length ? a.opps.map(function(o){ return "• "+o.n+" — "+fmt(o.a)+" ("+o.s+")"; }).join("<br>") : "No open opportunities.";
-    var statusIcon = a.status==="red"?"🔴":a.status==="amber"?"🟡":"🟢";
-    return statusIcon+" <strong>"+a.emoji+" "+a.name+"</strong><br>"+
+    var sico = a.status==="red"?"🔴":a.status==="amber"?"🟡":"🟢";
+    return sico+" <strong>"+a.emoji+" "+a.name+"</strong><br>"+
       "<span style='color:var(--text3)'>"+a.ind+" · "+a.city+"</span><br><br>"+
       "Status: <strong>"+a.badge+"</strong><br>"+
       "ARR: <strong>"+fmt(a.arr)+"</strong><br>"+
-      "Renewal: <strong>"+a.renewal+"</strong>"+(daysToRenewal(a.renewal)<120?" <span style='color:#ef4444'>⚠ "+Math.round(daysToRenewal(a.renewal))+" days</span>":"")+"<br>"+
+      "Renewal: <strong>"+a.renewal+"</strong>"+(isFinite(d2)&&d2<180?" <span style='color:#ef4444'>⚠ "+Math.round(d2)+" days</span>":"")+"<br>"+
       (pip2>0?"Pipeline: <strong>"+fmt(pip2)+"</strong><br>":"")+
       "<br>⚠️ <strong>Risk:</strong> "+a.risk+
       (a.opps.length?"<br><br>🤝 <strong>Opportunities:</strong><br>"+oppList:"")+
       (a.support?"<br><br>🎫 <strong>Support:</strong> "+a.support:"");
   }
 
-  // ── WHO NEEDS ATTENTION / AT-RISK ──
-  if(ql.indexOf("attention")>-1||ql.indexOf("at-risk")>-1||(ql.indexOf("red")>-1&&ql.indexOf("account")>-1)||ql.indexOf("urgent")>-1||ql.indexOf("churn")>-1){
+  // ── RED / AT-RISK / CHURN ──
+  if(/attent|at.risk|urgent|churn|critical|worry|concern/.test(ql)||(ql.indexOf("red")>-1&&ql.indexOf("account")>-1)){
     var reds = D.filter(function(a){return a.status==="red";});
-    if(!reds.length) return "No red/at-risk accounts right now.";
     var redARR = reds.reduce(function(s,a){return s+a.arr;},0);
-    return "<strong>🔴 "+reds.length+" accounts need urgent attention</strong>  <span style='color:var(--text3);font-size:11px'>"+fmt(redARR)+" ARR at risk</span><br><br>"+
-      reds.map(acctLine).join("<br><br>");
+    return "<strong>🔴 "+reds.length+" accounts need urgent attention</strong>  <span style='color:var(--text3);font-size:11px'>"+fmt(redARR)+" ARR at risk</span><br><br>"+reds.map(acctLine).join("<br><br>");
   }
 
-  // ── SPECIFIC MONTH/YEAR RENEWAL ──
+  // ── SPECIFIC MONTH ──
   var mNames = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
   var mDisplay = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   for(var m=0;m<mNames.length;m++){
     if(ql.indexOf(mNames[m])>-1){
-      var yrMatch = ql.match(/20\d\d/);
-      var renFilter = D.filter(function(a){
-        return a.renewal.toLowerCase().indexOf(mNames[m])>-1 && (!yrMatch||a.renewal.indexOf(yrMatch[0])>-1);
-      });
-      if(renFilter.length){
-        return "<strong>📅 "+mDisplay[m]+(yrMatch?" "+yrMatch[0]:"")+" renewals ("+renFilter.length+"):</strong><br><br>"+
-          renFilter.sort(renewalSort).map(acctLine).join("<br><br>");
-      }
+      var yrM = ql.match(/20\d\d/);
+      var mf = D.filter(function(a){
+        return a.renewal.toLowerCase().indexOf(mNames[m])>-1 && (!yrM||a.renewal.indexOf(yrM[0])>-1);
+      }).sort(renewalSort);
+      if(mf.length) return renewalTable(mf, "📅 "+mDisplay[m]+(yrM?" "+yrM[0]:"")+" renewals");
     }
   }
 
   // ── YEAR-BASED RENEWAL ──
   var yrOnly = ql.match(/\b(202[5-9]|203\d)\b/);
-  if(yrOnly && isRenewalQuery){
-    var yrFilter = D.filter(function(a){return a.renewal.indexOf(yrOnly[1])>-1;});
-    if(yrFilter.length) return "<strong>📅 "+yrOnly[1]+" renewals ("+yrFilter.length+"):</strong><br><br>"+yrFilter.sort(renewalSort).map(acctLine).join("<br><br>");
+  if(yrOnly){
+    var yf = D.filter(function(a){return a.renewal.indexOf(yrOnly[1])>-1;}).sort(renewalSort);
+    if(yf.length) return renewalTable(yf, "📅 "+yrOnly[1]+" renewals");
   }
 
-  // ── ALL RENEWALS (sorted) ──
-  if(isRenewalQuery||ql.indexOf("renewal")>-1){
-    var allSorted = D.slice().sort(renewalSort);
-    return "<strong>📅 All "+D.length+" accounts by renewal date:</strong><br><br>"+allSorted.map(acctLine).join("<br><br>");
+  // ── ALL RENEWALS ──
+  if(isRenQ||ql.indexOf("renewal")>-1){
+    return renewalTable(D.slice().sort(renewalSort), "📅 All renewals by date");
   }
 
   // ── PIPELINE / EXPANSION ──
-  if(ql.indexOf("pipeline")>-1||ql.indexOf("expansion")>-1||ql.indexOf("upsell")>-1||ql.indexOf("opportunit")>-1||ql.indexOf("growth")>-1){
+  if(/pipeline|expan|upsell|opportun|growth|cross.sell/.test(ql)){
     var withPip = D.filter(function(a){return pipTotal(a)>0;}).sort(function(a,b){return pipTotal(b)-pipTotal(a);});
-    if(!withPip.length) return "No pipeline opportunities logged currently.";
-    var totPip = withPip.reduce(function(s,a){return s+pipTotal(a);},0);
-    return "<strong>📈 "+withPip.length+" accounts with pipeline</strong>  <span style='color:var(--text3);font-size:11px'>"+fmt(totPip)+" total</span><br><br>"+withPip.map(acctLine).join("<br><br>");
+    if(!withPip.length) return "No pipeline opportunities logged.";
+    var totP = withPip.reduce(function(s,a){return s+pipTotal(a);},0);
+    return "<strong>📈 "+withPip.length+" accounts with pipeline</strong>  <span style='color:var(--text3);font-size:11px'>"+fmt(totP)+" total</span><br><br>"+withPip.map(acctLine).join("<br><br>");
   }
 
-  // ── ARR QUERIES ──
-  if((ql.indexOf("total")>-1||ql.indexOf("sum")>-1)&&ql.indexOf("arr")>-1){
+  // ── ARR ──
+  if(/total.arr|sum.arr|arr.total|portfolio.arr/.test(ql)||(ql.indexOf("total")>-1&&ql.indexOf("arr")>-1)){
     var tot = D.reduce(function(s,a){return s+a.arr;},0);
-    var r2=D.filter(function(a){return a.status==="red";}).reduce(function(s,a){return s+a.arr;},0);
-    return "Total portfolio ARR: <strong>"+fmt(tot)+"</strong> across "+D.length+" accounts.<br>🔴 At-risk ARR: <strong>"+fmt(r2)+"</strong>";
+    var rArr = D.filter(function(a){return a.status==="red";}).reduce(function(s,a){return s+a.arr;},0);
+    return "Total portfolio ARR: <strong>"+fmt(tot)+"</strong> across "+D.length+" accounts.<br>🔴 At-risk ARR: <strong>"+fmt(rArr)+"</strong>";
   }
-  if(ql.indexOf("arr")>-1||ql.indexOf("largest")>-1||ql.indexOf("biggest")>-1||ql.indexOf("top account")>-1||ql.indexOf("highest")>-1){
-    var n = ql.match(/top\s+(\d+)/); var topN = n?parseInt(n[1]):5;
+  if(/arr|largest|biggest|top account|highest|most valuable|revenue/.test(ql)){
+    var nM = ql.match(/top\s+(\d+)/); var topN = nM?parseInt(nM[1]):5;
     var byArr = D.slice().sort(function(a,b){return b.arr-a.arr;}).slice(0,topN);
     return "<strong>💰 Top "+topN+" accounts by ARR:</strong><br><br>"+byArr.map(acctLine).join("<br><br>");
   }
 
-  // ── STATUS FILTERS ──
-  if(ql.indexOf("green")>-1||ql.indexOf("healthy")>-1||ql.indexOf("stable")>-1){
+  // ── GREEN / HEALTHY ──
+  if(/green|health|stable|good|well/.test(ql)){
     var greens = D.filter(function(a){return a.status==="green";});
     return "<strong>✅ "+greens.length+" healthy accounts:</strong><br><br>"+greens.map(acctLine).join("<br><br>");
   }
-  if(ql.indexOf("amber")>-1||ql.indexOf("yellow")>-1||ql.indexOf("watch")>-1){
+  // ── AMBER ──
+  if(/amber|yellow|watch|monitor|caution/.test(ql)){
     var ambers = D.filter(function(a){return a.status==="amber";});
     return "<strong>🟡 "+ambers.length+" accounts to watch:</strong><br><br>"+ambers.map(acctLine).join("<br><br>");
   }
 
-  // ── WHAT TO DO FIRST / PRIORITY ──
-  if(ql.indexOf("first")>-1||ql.indexOf("start")>-1||ql.indexOf("new csm")>-1||ql.indexOf("priorit")>-1||ql.indexOf("what should")>-1||ql.indexOf("action")>-1){
-    var redList = D.filter(function(a){return a.status==="red";});
-    var amberList = D.filter(function(a){return a.status==="amber";});
-    var totalARR2 = D.reduce(function(s,a){return s+a.arr;},0);
+  // ── PRIORITY / WHAT TO DO ──
+  if(/first|start|priorit|what should|action|focus|this week|today|plan/.test(ql)){
+    var rL = D.filter(function(a){return a.status==="red";});
+    var aL = D.filter(function(a){return a.status==="amber";});
+    var tA = D.reduce(function(s,a){return s+a.arr;},0);
     return "<strong>👋 Priority order for your portfolio:</strong><br><br>"+
-      "<strong>1. This week — "+redList.length+" red accounts ("+fmt(redList.reduce(function(s,a){return s+a.arr;},0))+" ARR):</strong><br>"+
-      redList.map(function(a){return "🔴 "+a.name+" — "+a.badge+" | "+fmt(a.arr)+" | "+a.renewal;}).join("<br>")+
-      "<br><br><strong>2. This month — "+amberList.length+" amber accounts:</strong><br>"+
-      amberList.map(function(a){return "🟡 "+a.name+" — "+fmt(a.arr)+" | "+a.renewal;}).join("<br>")+
-      "<br><br>Total portfolio: <strong>"+fmt(totalARR2)+"</strong> ARR across "+D.length+" accounts.";
+      "<strong>1. Immediate — "+rL.length+" red accounts ("+fmt(rL.reduce(function(s,a){return s+a.arr;},0))+" ARR):</strong><br>"+
+      rL.map(function(a){return "🔴 "+a.name+" — "+a.badge+" | "+fmt(a.arr)+" | "+a.renewal;}).join("<br>")+
+      "<br><br><strong>2. This month — "+aL.length+" amber accounts:</strong><br>"+
+      aL.map(function(a){return "🟡 "+a.name+" — "+fmt(a.arr)+" | "+a.renewal;}).join("<br>")+
+      "<br><br>Total portfolio: <strong>"+fmt(tA)+"</strong> across "+D.length+" accounts.";
   }
 
-  // ── HOW MANY ──
-  if(ql.indexOf("how many")>-1||ql.indexOf("count")>-1||ql.indexOf("summary")>-1||ql.indexOf("overview")>-1){
+  // ── COUNT / OVERVIEW / SUMMARY ──
+  if(/how many|count|summar|overview|snapshot|portfolio/.test(ql)){
     var rc=D.filter(function(a){return a.status==="red";}).length;
-    var ac=D.filter(function(a){return a.status==="amber";}).length;
+    var ac2=D.filter(function(a){return a.status==="amber";}).length;
     var gc=D.filter(function(a){return a.status==="green";}).length;
-    var totARR=D.reduce(function(s,a){return s+a.arr;},0);
-    var renSoon=D.filter(function(a){return daysToRenewal(a.renewal)<180;}).length;
-    return "<strong>Portfolio overview:</strong><br>"+
-      "🔴 "+rc+" red · 🟡 "+ac+" amber · 🟢 "+gc+" green<br>"+
-      "💰 Total ARR: <strong>"+fmt(totARR)+"</strong><br>"+
-      "📅 Renewing within 6 months: <strong>"+renSoon+"</strong>";
+    var tA2=D.reduce(function(s,a){return s+a.arr;},0);
+    var rs=D.filter(function(a){return daysToRenewal(a.renewal)<180;}).length;
+    return "<strong>Portfolio snapshot:</strong><br>"+
+      "🔴 "+rc+" red · 🟡 "+ac2+" amber · 🟢 "+gc+" green<br>"+
+      "💰 Total ARR: <strong>"+fmt(tA2)+"</strong><br>"+
+      "📅 Renewing within 6 months: <strong>"+rs+"</strong>";
   }
 
   // ── LIST ALL ──
-  if(ql.indexOf("list all")>-1||ql.indexOf("all account")>-1||ql.indexOf("show all")>-1||ql.indexOf("every account")>-1){
-    return "<strong>All "+D.length+" accounts:</strong><br><br>"+D.map(acctLine).join("<br><br>");
+  if(/list all|all account|show all|every account/.test(ql)){
+    return renewalTable(D.slice().sort(renewalSort), "All "+D.length+" accounts");
   }
 
-  // ── CATCH-ALL: show helpful suggestions ──
-  return "I can answer questions about your "+D.length+" accounts. Try:<br><br>"+
-    "• <em>Accounts renewing within 9 months</em><br>"+
-    "• <em>Show me all red accounts</em><br>"+
-    "• <em>Tell me about Ford</em><br>"+
-    "• <em>Top pipeline accounts</em><br>"+
+  // ── INDUSTRY ──
+  if(/industr|sector|vertical|banking|finance|health|insurance|tech|government|retail/.test(ql)){
+    var ind = ql.match(/banking|financial|health|insurance|tech|software|government|retail|media|manufacturing/);
+    if(ind){
+      var indF = D.filter(function(a){return a.ind.toLowerCase().indexOf(ind[0])>-1;});
+      if(indF.length) return "<strong>"+indF.length+" accounts in "+ind[0]+" sector:</strong><br><br>"+indF.map(acctLine).join("<br><br>");
+    }
+    var indGroups = {};
+    D.forEach(function(a){ var k=a.ind.split("/")[0].trim(); indGroups[k]=(indGroups[k]||0)+1; });
+    var indList = Object.keys(indGroups).map(function(k){return "• "+k+": "+indGroups[k];}).join("<br>");
+    return "<strong>Accounts by industry:</strong><br><br>"+indList;
+  }
+
+  // ── SUPPORT / CASES ──
+  if(/support|case|ticket|p1|p2|issue|problem/.test(ql)){
+    var allCases = [];
+    D.forEach(function(a){ getCases(a.id).filter(function(c){return c.status!=="Closed";}).forEach(function(c){allCases.push({a:a,c:c});}); });
+    if(!allCases.length) return "No open P1/P2 cases across the portfolio.";
+    return "<strong>🎫 "+allCases.length+" open cases:</strong><br><br>"+
+      allCases.map(function(x){return "<span class='spill "+(x.c.priority==="P1"?"r":"a")+"' style='font-size:10px'>"+x.c.priority+"</span> <strong>"+x.a.name+"</strong> — "+x.c.subject;}).join("<br>");
+  }
+
+  // ── CATCH-ALL: try to be helpful ──
+  return "I can answer any question about your "+D.length+" accounts. For example:<br><br>"+
+    "• <em>Accounts renewing within 8 months</em><br>"+
+    "• <em>Show all red accounts</em><br>"+
+    "• <em>Tell me about Ford</em> (or any account name)<br>"+
+    "• <em>Top 5 by ARR</em><br>"+
     "• <em>Dec 2026 renewals</em><br>"+
-    "• <em>What should I do first?</em><br><br>"+
-    "<span style='color:var(--text3);font-size:11px'>For open-ended questions, add an Anthropic API key in ⚙ Settings.</span>";
+    "• <em>Accounts with pipeline</em><br>"+
+    "• <em>What should I focus on this week?</em><br>"+
+    "• <em>Banking sector accounts</em>";
 }
 
 function sendHAIWithImage(b64, mime){
