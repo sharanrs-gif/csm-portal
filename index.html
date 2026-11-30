@@ -841,9 +841,8 @@ var cfg = {
 };
 
 // ── ADVANCED FILTERS ──
-var advFilters = {statuses:[], quarters:[], industries:[], arrMin:0, arrMax:0};
+var advFilters = {statuses:[], quarters:[], arrMin:0, arrMax:0};
 var advFilterOpen = false;
-var _afInds = [];
 
 function getQuarterLabel(renewal){
   var mArr=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -869,9 +868,6 @@ function toggleAdvFilter(){
 
 function renderAdvFilter(){
   var panel=document.getElementById("advFilterPanel"); if(!panel) return;
-  var indMap={};
-  D.forEach(function(a){indMap[a.ind]=true;});
-  _afInds=Object.keys(indMap).sort();
   var qMap={};
   D.forEach(function(a){var ql=getQuarterLabel(a.renewal); if(ql) qMap[ql]=true;});
   var qList=Object.keys(qMap).sort(function(a,b){
@@ -886,7 +882,7 @@ function renderAdvFilter(){
     {label:"$300K – $500K",min:300000,max:499999},
     {label:"> $500K",min:500000,max:0}
   ];
-  var total=advFilters.statuses.length+advFilters.quarters.length+advFilters.industries.length+(advFilters.arrMin>0||advFilters.arrMax>0?1:0);
+  var total=advFilters.statuses.length+advFilters.quarters.length+(advFilters.arrMin>0||advFilters.arrMax>0?1:0);
   var html="";
 
   html+="<div class='af-row'><span class='af-label'>Risk</span>";
@@ -908,14 +904,6 @@ function renderAdvFilter(){
     var isOn=advFilters.arrMin===opt.min&&advFilters.arrMax===opt.max;
     html+="<button class='af-pill"+(isOn?" on":"")+"' onclick='setArrFilter("+opt.min+","+opt.max+")'>"+opt.label+"</button>";
   });
-  html+="</div>";
-
-  html+="<div class='af-row'><span class='af-label'>Industry</span>";
-  _afInds.forEach(function(ind,i){
-    var on=advFilters.industries.indexOf(ind)>-1?" on":"";
-    var short=ind.split("/")[0].split("&")[0].trim();
-    html+="<button class='af-pill"+on+"' onclick='toggleAFInd("+i+")' title='"+ind.replace(/'/g,"&#39;")+"'>"+short+"</button>";
-  });
   if(total>0) html+="<button class='af-clear' onclick='clearAdvFilters()'>✕ Clear all</button>";
   html+="</div>";
 
@@ -924,16 +912,15 @@ function renderAdvFilter(){
 }
 
 function toggleAF(type,value){
-  var arr=type==="status"?advFilters.statuses:type==="quarter"?advFilters.quarters:advFilters.industries;
+  var arr=type==="status"?advFilters.statuses:advFilters.quarters;
   var idx=arr.indexOf(value);
   if(idx>-1) arr.splice(idx,1); else arr.push(value);
   renderAdvFilter(); renderGrid();
 }
-function toggleAFInd(i){ toggleAF("industry",_afInds[i]); }
 function setArrFilter(mn,mx){ advFilters.arrMin=mn; advFilters.arrMax=mx; renderAdvFilter(); renderGrid(); }
-function clearAdvFilters(){ advFilters={statuses:[],quarters:[],industries:[],arrMin:0,arrMax:0}; renderAdvFilter(); renderGrid(); }
+function clearAdvFilters(){ advFilters={statuses:[],quarters:[],arrMin:0,arrMax:0}; renderAdvFilter(); renderGrid(); }
 function updateAFBadge(){
-  var count=advFilters.statuses.length+advFilters.quarters.length+advFilters.industries.length+(advFilters.arrMin>0||advFilters.arrMax>0?1:0);
+  var count=advFilters.statuses.length+advFilters.quarters.length+(advFilters.arrMin>0||advFilters.arrMax>0?1:0);
   var badge=document.getElementById("afBadge");
   if(badge){badge.style.display=count>0?"inline-flex":"none"; badge.textContent=count;}
   var btn=document.getElementById("advFilterBtn");
@@ -1002,9 +989,9 @@ function renderGrid(){
     var mf = filt === "all" || a.status === filt;
     var mSt = advFilters.statuses.length===0 || advFilters.statuses.indexOf(a.status)>-1;
     var mQt = advFilters.quarters.length===0 || (function(){ var ql=getQuarterLabel(a.renewal); return !!ql && advFilters.quarters.indexOf(ql)>-1; })();
-    var mIn = advFilters.industries.length===0 || advFilters.industries.indexOf(a.ind)>-1;
+
     var mAr = (advFilters.arrMin===0 && advFilters.arrMax===0) || (a.arr>=advFilters.arrMin && (advFilters.arrMax===0 || a.arr<=advFilters.arrMax));
-    return ms && mf && mSt && mQt && mIn && mAr;
+    return ms && mf && mSt && mQt && mAr;
   });
 
   list.sort(function(x, y){
