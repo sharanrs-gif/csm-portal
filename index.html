@@ -79,6 +79,20 @@ body.light .fpill.f-red.on{background:#dc2626}
 body.light .fpill.f-amber.on{background:#d97706}
 body.light .fpill.f-green.on{background:#059669}
 
+/* ADVANCED FILTER PANEL */
+.adv-filter-panel{background:var(--bg3);border-bottom:1px solid var(--border2);padding:12px 32px;display:none;transition:background .25s}
+.adv-filter-panel.show{display:block}
+.af-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.af-row:last-child{margin-bottom:0}
+.af-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text4);width:70px;flex-shrink:0}
+.af-pill{padding:4px 11px;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid var(--border2);color:var(--text3);background:transparent;transition:all .15s;white-space:nowrap}
+.af-pill:hover{border-color:var(--text3);color:var(--text2)}
+.af-pill.on{background:var(--border2);color:var(--text);border-color:#4f6ef7}
+.af-clear{padding:4px 12px;border-radius:16px;font-size:11px;font-weight:600;cursor:pointer;background:transparent;border:1.5px solid var(--border2);color:var(--text4);transition:all .15s;margin-left:auto}
+.af-clear:hover{color:#ef4444;border-color:#ef4444}
+.af-divider{width:1px;height:14px;background:var(--border2);flex-shrink:0;margin:0 2px}
+.af-badge{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;border-radius:8px;background:#4f6ef7;color:#fff;font-size:9px;font-weight:800;margin-left:5px;padding:0 4px;line-height:1}
+
 /* EXCEL TABLE */
 .sheet-toolbar{padding:10px 24px;display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-bottom:1px solid var(--border)}
 .sheet-wrap{padding:0 24px 32px;overflow-x:auto;background:var(--bg);transition:background .25s}
@@ -432,11 +446,13 @@ textarea.transcript-in:focus{border-color:#4f6ef7}
   </div>
   <div class="sheet-toolbar">
     <span style="font-size:11px;color:var(--text4)" id="countLabel">Showing 24 accounts</span>
-    <div style="display:flex;gap:8px">
+    <div style="display:flex;gap:8px;align-items:center">
       <button class="btn btn-ghost" style="font-size:11px;padding:5px 14px" onclick="showDigest()">📋 This Week</button>
       <button class="btn btn-ghost" style="font-size:11px;padding:5px 14px" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="btn btn-ghost" id="advFilterBtn" style="font-size:11px;padding:5px 14px" onclick="toggleAdvFilter()">⚙ Filters<span id="afBadge" style="display:none" class="af-badge"></span></button>
     </div>
   </div>
+  <div class="adv-filter-panel" id="advFilterPanel"></div>
   <div class="sheet-wrap">
     <table class="sheet" id="acctSheet">
       <thead>
@@ -824,6 +840,100 @@ var cfg = {
   slackWebhook: localStorage.getItem("csm_slack") || ""
 };
 
+// ── ADVANCED FILTERS ──
+var advFilters = {statuses:[], quarters:[], industries:[], arrMin:0, arrMax:0};
+var advFilterOpen = false;
+var _afInds = [];
+
+function getQuarterLabel(renewal){
+  var mArr=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  for(var i=0;i<mArr.length;i++){
+    if(renewal.indexOf(mArr[i])>-1){
+      var yr=parseInt(renewal.replace(/[^0-9]/g,""))||2027;
+      return "Q"+(Math.floor(i/3)+1)+" "+yr;
+    }
+  }
+  return null;
+}
+
+function toggleAdvFilter(){
+  advFilterOpen=!advFilterOpen;
+  var panel=document.getElementById("advFilterPanel");
+  var btn=document.getElementById("advFilterBtn");
+  if(advFilterOpen){panel.classList.add("show"); renderAdvFilter(); if(btn) btn.style.borderColor="#4f6ef7";}
+  else{panel.classList.remove("show"); if(btn) btn.style.borderColor="";}
+}
+
+function renderAdvFilter(){
+  var panel=document.getElementById("advFilterPanel"); if(!panel) return;
+  var indMap={};
+  D.forEach(function(a){indMap[a.ind]=true;});
+  _afInds=Object.keys(indMap).sort();
+  var qMap={};
+  D.forEach(function(a){var ql=getQuarterLabel(a.renewal); if(ql) qMap[ql]=true;});
+  var qList=Object.keys(qMap).sort();
+  var statusDefs=[{key:"red",label:"🔴 Critical"},{key:"amber",label:"🟡 Action Needed"},{key:"green",label:"🟢 Stable"}];
+  var arrOpts=[
+    {label:"All ARR",min:0,max:0},
+    {label:"< $100K",min:0,max:99999},
+    {label:"$100K – $300K",min:100000,max:299999},
+    {label:"$300K – $500K",min:300000,max:499999},
+    {label:"> $500K",min:500000,max:0}
+  ];
+  var total=advFilters.statuses.length+advFilters.quarters.length+advFilters.industries.length+(advFilters.arrMin>0||advFilters.arrMax>0?1:0);
+  var html="";
+
+  html+="<div class='af-row'><span class='af-label'>Risk</span>";
+  statusDefs.forEach(function(s){
+    var on=advFilters.statuses.indexOf(s.key)>-1?" on":"";
+    html+="<button class='af-pill"+on+"' onclick='toggleAF(\"status\",\""+s.key+"\")'>"+s.label+"</button>";
+  });
+  html+="</div>";
+
+  html+="<div class='af-row'><span class='af-label'>Quarter</span>";
+  qList.forEach(function(q){
+    var on=advFilters.quarters.indexOf(q)>-1?" on":"";
+    html+="<button class='af-pill"+on+"' onclick='toggleAF(\"quarter\",\""+q+"\")'>"+q+"</button>";
+  });
+  html+="</div>";
+
+  html+="<div class='af-row'><span class='af-label'>ARR</span>";
+  arrOpts.forEach(function(opt){
+    var isOn=advFilters.arrMin===opt.min&&advFilters.arrMax===opt.max;
+    html+="<button class='af-pill"+(isOn?" on":"")+"' onclick='setArrFilter("+opt.min+","+opt.max+")'>"+opt.label+"</button>";
+  });
+  html+="</div>";
+
+  html+="<div class='af-row'><span class='af-label'>Industry</span>";
+  _afInds.forEach(function(ind,i){
+    var on=advFilters.industries.indexOf(ind)>-1?" on":"";
+    var short=ind.split("/")[0].split("&")[0].trim();
+    html+="<button class='af-pill"+on+"' onclick='toggleAFInd("+i+")' title='"+ind.replace(/'/g,"&#39;")+"'>"+short+"</button>";
+  });
+  if(total>0) html+="<button class='af-clear' onclick='clearAdvFilters()'>✕ Clear all</button>";
+  html+="</div>";
+
+  panel.innerHTML=html;
+  updateAFBadge();
+}
+
+function toggleAF(type,value){
+  var arr=type==="status"?advFilters.statuses:type==="quarter"?advFilters.quarters:advFilters.industries;
+  var idx=arr.indexOf(value);
+  if(idx>-1) arr.splice(idx,1); else arr.push(value);
+  renderAdvFilter(); renderGrid();
+}
+function toggleAFInd(i){ toggleAF("industry",_afInds[i]); }
+function setArrFilter(mn,mx){ advFilters.arrMin=mn; advFilters.arrMax=mx; renderAdvFilter(); renderGrid(); }
+function clearAdvFilters(){ advFilters={statuses:[],quarters:[],industries:[],arrMin:0,arrMax:0}; renderAdvFilter(); renderGrid(); }
+function updateAFBadge(){
+  var count=advFilters.statuses.length+advFilters.quarters.length+advFilters.industries.length+(advFilters.arrMin>0||advFilters.arrMax>0?1:0);
+  var badge=document.getElementById("afBadge");
+  if(badge){badge.style.display=count>0?"inline-flex":"none"; badge.textContent=count;}
+  var btn=document.getElementById("advFilterBtn");
+  if(btn) btn.style.borderColor=(count>0||advFilterOpen)?"#4f6ef7":"";
+}
+
 // ── HELPERS ──
 function g(id){ return document.getElementById(id); }
 function fmt(n){ return n > 0 ? "$" + n.toLocaleString() : "—"; }
@@ -884,7 +994,11 @@ function renderGrid(){
       || a.ind.toLowerCase().indexOf(srch) > -1
       || a.city.toLowerCase().indexOf(srch) > -1;
     var mf = filt === "all" || a.status === filt;
-    return ms && mf;
+    var mSt = advFilters.statuses.length===0 || advFilters.statuses.indexOf(a.status)>-1;
+    var mQt = advFilters.quarters.length===0 || (function(){ var ql=getQuarterLabel(a.renewal); return !!ql && advFilters.quarters.indexOf(ql)>-1; })();
+    var mIn = advFilters.industries.length===0 || advFilters.industries.indexOf(a.ind)>-1;
+    var mAr = (advFilters.arrMin===0 && advFilters.arrMax===0) || (a.arr>=advFilters.arrMin && (advFilters.arrMax===0 || a.arr<=advFilters.arrMax));
+    return ms && mf && mSt && mQt && mIn && mAr;
   });
 
   list.sort(function(x, y){
