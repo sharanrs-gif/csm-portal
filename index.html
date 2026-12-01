@@ -1329,7 +1329,7 @@ function sendAI(preset){
   var payload = chatHist[a.id].map(function(m){ return {role: m.r==="b" ? "assistant" : "user", content: m.c}; });
   fetch(cfg.ep, {
     method: "POST",
-    headers: {"Content-Type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01"},
+    headers: {"Content-Type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
     body: JSON.stringify({model:cfg.model, max_tokens:1024, system:sys, messages:payload})
   }).then(function(r){ return r.json(); }).then(function(d){
     var reply = (d.content && d.content[0] && d.content[0].text)
@@ -1410,7 +1410,7 @@ function analyzeImg(b64, mime, src){
   var prompt = "You are an Informatica CSM analytics expert. The CSM uploaded a screenshot for: " + a.name + " (" + a.ind + ", ARR: " + fmt(a.arr) + ").\n\nAnalyse this image and provide:\n1. What data/metrics are shown\n2. Key insights and trends visible\n3. What this means for account health and renewal risk\n4. Specific action items for the CSM\n5. Any concerns or positive signals\n\nBe specific and actionable.";
   fetch(cfg.ep, {
     method: "POST",
-    headers: {"Content-Type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01"},
+    headers: {"Content-Type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
     body: JSON.stringify({model:cfg.model, max_tokens:1500, messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mime,data:b64}},{type:"text",text:prompt}]}]})
   }).then(function(r){ return r.json(); }).then(function(d){
     var txt = (d.content && d.content[0] && d.content[0].text)
@@ -1580,7 +1580,7 @@ function processTranscript(){
   var sys = "You are a Salesforce CSM AI for Informatica. Extract structured information from this call transcript for account: " + cur.name + ".\n\nRespond ONLY with valid JSON in this exact format (no markdown, no code blocks):\n{\"summary\":\"1-2 sentence summary\",\"sentiment\":\"positive|neutral|negative\",\"risks\":[\"risk1\",\"risk2\"],\"tasks\":[{\"text\":\"action item\",\"dueDate\":\"YYYY-MM-DD\",\"owner\":\"csm|customer\"}]}";
   fetch(cfg.ep, {
     method: "POST",
-    headers: {"Content-Type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01"},
+    headers: {"Content-Type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
     body: JSON.stringify({model: cfg.model, max_tokens: 1000, system: sys, messages:[{role:"user",content:"Transcript:\n\n" + txt}]})
   }).then(function(r){ return r.json(); }).then(function(d){
     var raw = (d.content && d.content[0] && d.content[0].text) ? d.content[0].text : "";
@@ -2051,7 +2051,7 @@ function sendHAIWithImage(b64, mime){
   var sys = "You are a Salesforce CSM AI for Informatica. Sharan has uploaded a screenshot. Identify which account it belongs to, extract any usage/metrics/risk data, and summarise the insights. If you can determine updates to an account, end with: __UPDATE__{\"id\":\"account_id\",\"field\":\"risk|activity\",\"value\":\"concise update text\"}__END__\n\nACCOUNTS:\n" + D.map(function(a){return a.id+": "+a.name;}).join(", ");
   fetch(cfg.ep, {
     method:"POST",
-    headers:{"Content-Type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01"},
+    headers:{"Content-Type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
     body:JSON.stringify({model:cfg.model,max_tokens:1024,system:sys,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:mime,data:b64}},{type:"text",text:"Analyse this screenshot in the context of my Informatica CSM portfolio. Extract account info, usage metrics, risks. Offer to update the relevant account."}]}]})
   }).then(function(r){return r.json();}).then(function(d){
     var reply = (d.content&&d.content[0]&&d.content[0].text) ? d.content[0].text : "Could not analyse.";
