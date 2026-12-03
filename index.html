@@ -848,7 +848,7 @@ var cfg = {
 };
 
 // ── ADVANCED FILTERS ──
-var advFilters = {statuses:[], quarters:[], arrMin:0, arrMax:0, ams:[]};
+var advFilters = {statuses:[], quarters:[], arrMin:0, arrMax:0, ams:[], rrs:[]};
 var advFilterOpen = false;
 
 function getQuarterLabel(renewal){
@@ -889,7 +889,7 @@ function renderAdvFilter(){
     {label:"$300K – $500K",min:300000,max:499999},
     {label:"> $500K",min:500000,max:0}
   ];
-  var total=advFilters.statuses.length+advFilters.quarters.length+(advFilters.arrMin>0||advFilters.arrMax>0?1:0);
+  var total=advFilters.statuses.length+advFilters.quarters.length+advFilters.ams.length+advFilters.rrs.length+(advFilters.arrMin>0||advFilters.arrMax>0?1:0);
   var html="";
 
   html+="<div class='af-row'><span class='af-label'>Risk</span>";
@@ -916,10 +916,20 @@ function renderAdvFilter(){
   var amMap={};
   D.forEach(function(a){ if(a.am && a.am!=="—") amMap[a.am]=true; });
   var amList=Object.keys(amMap).sort();
-  html+="<div class='af-row'><span class='af-label'>Account Mgr</span>";
+  html+="<div class='af-row'><span class='af-label'>Acct Mgr</span>";
   amList.forEach(function(am){
     var on=advFilters.ams.indexOf(am)>-1?" on":"";
     html+="<button class='af-pill"+on+"' onclick='toggleAF(\"am\",\""+am.replace(/'/g,"\\'")+"\")'>" + am.split(" ").slice(-1)[0] + "</button>";
+  });
+  html+="</div>";
+
+  var rrMap={};
+  D.forEach(function(a){ if(a.renewalRep && a.renewalRep!=="—") rrMap[a.renewalRep]=true; });
+  var rrList=Object.keys(rrMap).sort();
+  html+="<div class='af-row'><span class='af-label'>Renewal Rep</span>";
+  rrList.forEach(function(rr){
+    var on=advFilters.rrs.indexOf(rr)>-1?" on":"";
+    html+="<button class='af-pill"+on+"' onclick='toggleAF(\"rr\",\""+rr.replace(/'/g,"\\'")+"\")'>" + rr.split(" ").slice(-1)[0] + "</button>";
   });
   html+="</div>";
 
@@ -930,15 +940,15 @@ function renderAdvFilter(){
 }
 
 function toggleAF(type,value){
-  var arr=type==="status"?advFilters.statuses:type==="am"?advFilters.ams:advFilters.quarters;
+  var arr=type==="status"?advFilters.statuses:type==="am"?advFilters.ams:type==="rr"?advFilters.rrs:advFilters.quarters;
   var idx=arr.indexOf(value);
   if(idx>-1) arr.splice(idx,1); else arr.push(value);
   renderAdvFilter(); renderGrid();
 }
 function setArrFilter(mn,mx){ advFilters.arrMin=mn; advFilters.arrMax=mx; renderAdvFilter(); renderGrid(); }
-function clearAdvFilters(){ advFilters={statuses:[],quarters:[],arrMin:0,arrMax:0,ams:[]}; renderAdvFilter(); renderGrid(); }
+function clearAdvFilters(){ advFilters={statuses:[],quarters:[],arrMin:0,arrMax:0,ams:[],rrs:[]}; renderAdvFilter(); renderGrid(); }
 function updateAFBadge(){
-  var count=advFilters.statuses.length+advFilters.quarters.length+advFilters.ams.length+(advFilters.arrMin>0||advFilters.arrMax>0?1:0);
+  var count=advFilters.statuses.length+advFilters.quarters.length+advFilters.ams.length+advFilters.rrs.length+(advFilters.arrMin>0||advFilters.arrMax>0?1:0);
   var badge=document.getElementById("afBadge");
   if(badge){badge.style.display=count>0?"inline-flex":"none"; badge.textContent=count;}
   var btn=document.getElementById("advFilterBtn");
@@ -1010,8 +1020,9 @@ function renderGrid(){
     var mSt = advFilters.statuses.length===0 || advFilters.statuses.indexOf(a.status)>-1;
     var mQt = advFilters.quarters.length===0 || (function(){ var ql=getQuarterLabel(a.renewal); return !!ql && advFilters.quarters.indexOf(ql)>-1; })();
     var mAm = advFilters.ams.length===0 || advFilters.ams.indexOf(a.am)>-1;
+    var mRr = advFilters.rrs.length===0 || advFilters.rrs.indexOf(a.renewalRep)>-1;
     var mAr = (advFilters.arrMin===0 && advFilters.arrMax===0) || (a.arr>=advFilters.arrMin && (advFilters.arrMax===0 || a.arr<=advFilters.arrMax));
-    return ms && mf && mSt && mQt && mAm && mAr;
+    return ms && mf && mSt && mQt && mAm && mRr && mAr;
   });
 
   list.sort(function(x, y){
