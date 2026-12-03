@@ -470,6 +470,7 @@ textarea.transcript-in:focus{border-color:#4f6ef7}
           <th onclick="sortBy('arr',this)">ARR <span class="sort-icon">▲</span></th>
           <th onclick="sortBy('renewal',this)">Renewal <span class="sort-icon">▲</span></th>
           <th onclick="sortBy('pipeline',this)">Pipeline <span class="sort-icon">▲</span></th>
+          <th onclick="sortBy('am',this)">Account Mgr / Renewal Rep <span class="sort-icon">▲</span></th>
           <th style="cursor:default">Notes</th>
           <th style="cursor:default;width:60px"></th>
         </tr>
@@ -579,7 +580,7 @@ textarea.transcript-in:focus{border-color:#4f6ef7}
 
 <script>
 var D = [
-  {id:"ford",name:"Ford Motor Credit Company LLC",ind:"Banking / Financial Services",city:"Dearborn, MI",arr:147950,renewal:"Dec 2026",status:"red",badge:"At-Risk",emoji:"🏦",
+  {id:"ford",name:"Ford Motor Credit Company LLC",ind:"Banking / Financial Services",city:"Dearborn, MI",arr:147950,renewal:"Dec 2026",status:"red",badge:"At-Risk",emoji:"🏦",am:"Kevin Boucher",renewalRep:"Kim Knight",
    who:"Ford Motor Credit is the financial arm of Ford Motor Company, providing vehicle financing, leasing, and insurance for Ford and Lincoln dealers globally. 169,000 employees, ~$187B revenue.",
    why:["Axon for data stewardship workflows across Ford Credit data estate","EDC (data catalog) — already churned in 2023","Governance and compliance reporting for financial data"],
    useCase:"As the financial services arm of Ford, Ford Motor Credit manages millions of vehicle loans and lease records across dealer and consumer systems. They used Axon for data governance stewardship workflows and EDC for catalog — but EDC already churned and Axon users are no longer renewing. The product appears to be on the shelf with no active usage.",
@@ -589,7 +590,7 @@ var D = [
    support:"No support cases in last 6 months — consistent with product being on shelf.",
    activity:["Nov 18-19: Call: No Answer x3 — customer not responding"]},
 
-  {id:"twitch",name:"Twitch Interactive, Inc.",ind:"Media & Entertainment",city:"San Francisco, CA",arr:340200,renewal:"Dec 2026",status:"red",badge:"50% Reduction",emoji:"🎮",
+  {id:"twitch",name:"Twitch Interactive, Inc.",ind:"Media & Entertainment",city:"San Francisco, CA",arr:340200,renewal:"Dec 2026",status:"red",badge:"50% Reduction",emoji:"🎮",am:"Scott Adams",renewalRep:"Laura Edwards",
    who:"Twitch is Amazon's live streaming platform for gaming and entertainment content — one of the largest streaming platforms globally. Data management at scale is critical for content recommendation, creator monetisation, and analytics.",
    why:["IDMC IPU volume model for data management at streaming scale","Cloud-native data processing for large-scale streaming analytics","Prior peak ARR was $508K (2023) — reduced over time"],
    useCase:"As a large-scale streaming platform managing massive volumes of viewer, creator, and content data, Twitch processes and integrates data across its platform using IDMC IPUs. The 50% reduction request suggests usage has not scaled to match licensed capacity.",
@@ -599,7 +600,7 @@ var D = [
    support:"No support cases in last 6 months — may indicate low active usage.",
    activity:["Nov 11: Connection Request sent via Sales Navigator"]},
 
-  {id:"golden1",name:"The Golden 1 Credit Union",ind:"Banking / Credit Union",city:"Sacramento, CA",arr:294107,renewal:"Migrating Out",status:"red",badge:"Churn Risk",emoji:"🏛",
+  {id:"golden1",name:"The Golden 1 Credit Union",ind:"Banking / Credit Union",city:"Sacramento, CA",arr:294107,renewal:"Migrating Out",status:"red",badge:"Churn Risk",emoji:"🏛",am:"Kevin Cunningham",renewalRep:"—",
    who:"Golden 1 is California's largest credit union with ~$20B in assets and 1,292 employees. They handle member data, loan data, and financial transactions at scale.",
    why:["IDMC for data integration across member financial data systems","Aug 2026: short-term bridge renewal specifically to complete Databricks migration"],
    useCase:"As a large credit union, Golden 1 used Informatica IDMC to integrate member data, loan records, and financial transactions. With an announced migration to Databricks, their use of Informatica for ETL/ELT workloads is winding down.",
@@ -609,7 +610,7 @@ var D = [
    support:"No support cases in last 6 months — consistent with migration in progress.",
    activity:["Nov 23: Call: No Answer — customer disengaging"]},
 
-  {id:"pcg",name:"Public Consulting Group, Inc.",ind:"Business Services / Government",city:"Boston, MA",arr:47745,renewal:"Jun 2027",status:"red",badge:"Will Not Renew",emoji:"🏛",
+  {id:"pcg",name:"Public Consulting Group, Inc.",ind:"Business Services / Government",city:"Boston, MA",arr:47745,renewal:"Jun 2027",status:"red",badge:"Will Not Renew",emoji:"🏛",am:"Michael Raymond",renewalRep:"Carey Wong",
    who:"Public Consulting Group is a management consultancy specialising in government and healthcare clients — state/local government, education, health and human services. 3,224 employees, $650M revenue.",
    why:["IDMC (220 IPUs) for data integration across government programme data","MDM SaaS C360 B2B+B2C for master data management on public-sector client data","DaaS for address validation on government constituent records"],
    useCase:"As a government-focused consultancy managing health, education, and social services data on behalf of state and local clients, PCG uses IDMC, MDM, and DaaS to manage constituent, benefits, and programme data for their government clients. 76% average IPU utilisation shows good adoption.",
@@ -619,7 +620,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["No recent tasks logged"]},
 
-  {id:"caterpillar",name:"Caterpillar Inc.",ind:"Manufacturing — Industrial",city:"Irving, TX",arr:86568,renewal:"Dec 2026",status:"amber",badge:"Final Neg",emoji:"🏗",
+  {id:"caterpillar",name:"Caterpillar Inc.",ind:"Manufacturing — Industrial",city:"Irving, TX",arr:86568,renewal:"Dec 2026",status:"amber",badge:"Final Neg",emoji:"🏗",am:"Bradley Kehoe",renewalRep:"James Minton",
    who:"Caterpillar is the world's largest manufacturer of construction and mining equipment. 118,000 employees, $67B revenue. Data integration is embedded in their supply chain (Blue Yonder) and digital products (CAT Digital).",
    why:["PowerCenter for data integration via Blue Yonder supply chain platform","Blue Yonder ending PowerCenter support end of 2026 — forced modernisation window","Expanding to CDGC for data governance and MDM for CAT Digital P360"],
    useCase:"As one of the world's largest industrial manufacturers, Caterpillar relies on data integration to connect their supply chain systems via Blue Yonder. With Blue Yonder ending PowerCenter support, they need to migrate to IDMC cloud. Additionally, CAT Digital is evaluating MDM for Product 360 and CDGC for data governance — a potential $1M+ expansion opportunity.",
@@ -629,7 +630,7 @@ var D = [
    support:"No support cases in last 6 months — PC infrastructure managed through Blue Yonder.",
    activity:["Nov 20: Email: Re: Caterpillar Q3 data","Nov 17-19: Email: Re: Brian and Anam (multiple)"]},
 
-  {id:"nysomh",name:"New York State Office of Mental Health",ind:"Government / Healthcare",city:"Albany, NY",arr:293272,renewal:"Dec 2026",status:"amber",badge:"Final Neg",emoji:"🏥",
+  {id:"nysomh",name:"New York State Office of Mental Health",ind:"Government / Healthcare",city:"Albany, NY",arr:293272,renewal:"Dec 2026",status:"amber",badge:"Final Neg",emoji:"🏥",am:"Mike Ladd",renewalRep:"Philip Kilmartin",
    who:"NYS Office of Mental Health is a New York state agency overseeing psychiatric care, community mental health services, and behavioral health programmes across the state.",
    why:["PowerCenter for core data integration across state health systems","DaaS for address verification on patient/client records","Modernising to IDMC for cloud flexibility and lower TCO","MDM evaluation underway ($312K) for patient master data"],
    useCase:"As a large state mental health agency managing patient records, care coordination data, and program reporting across hundreds of facilities, OMH needs reliable data integration to connect health systems and validate addresses on patient/client files. Currently migrating from PowerCenter to IDMC cloud.",
@@ -639,7 +640,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["Nov 25-26: Email: Re: Follow-Up — Hands-On Lab Preview Webinar","Nov 20: Please validate DaaS on Q-290953"]},
 
-  {id:"televisaunivision",name:"TelevisaUnivision Management Co.",ind:"Media & Entertainment",city:"New York, NY",arr:176106,renewal:"Dec 2026",status:"amber",badge:"Working",emoji:"📺",
+  {id:"televisaunivision",name:"TelevisaUnivision Management Co.",ind:"Media & Entertainment",city:"New York, NY",arr:176106,renewal:"Dec 2026",status:"amber",badge:"Working",emoji:"📺",am:"Ryan McKay",renewalRep:"Rachel Williams",
    who:"TelevisaUnivision is the largest Spanish-language media company in the world, formed from the merger of Televisa and Univision. They operate TV networks, streaming (ViX), and digital media.",
    why:["Perpetual MDM and DQ for master data management across media operations","Customer Master MDM expansion for unified audience view ($250K)","Product 360 SaaS for content asset management ($300K)"],
    useCase:"As the world's largest Spanish-language media company managing content rights, audience data, and advertising across TV, streaming, and digital channels, TelevisaUnivision uses Informatica MDM and DQ to govern and cleanse master data across their combined post-merger estate.",
@@ -649,7 +650,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["Nov 23: Renewal paperwork in customer internal approval process"]},
 
-  {id:"proquest",name:"ProQuest, LLC",ind:"Software / Information Services",city:"Ann Arbor, MI",arr:95476,renewal:"Dec 2026",status:"amber",badge:"PC Renewal",emoji:"📚",
+  {id:"proquest",name:"ProQuest, LLC",ind:"Software / Information Services",city:"Ann Arbor, MI",arr:95476,renewal:"Dec 2026",status:"amber",badge:"PC Renewal",emoji:"📚",am:"Reese Decker",renewalRep:"Steven Farris",
    who:"ProQuest is a global academic information services company providing academic databases, research tools, and library systems. Now part of Clarivate. They manage large volumes of academic content, citation data, and library records.",
    why:["PowerCenter perpetual licence for core data integration across academic content systems","IICS for cloud connectivity","DaaS (Address Doctor) for subscriber/library address validation","Considering Mod 3.0 (PC to IDMC) but not yet committed"],
    useCase:"As a global academic information services company, ProQuest integrates large volumes of research content, citation data, and library system records using PowerCenter. Data quality and address standardisation for their subscriber base is managed through DaaS.",
@@ -659,7 +660,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["Nov 20: Renewals Desk Request + 2yr/3yr quote requested"]},
 
-  {id:"donaldson",name:"Donaldson Company, Inc.",ind:"Manufacturing — Industrial",city:"Minneapolis, MN",arr:300951,renewal:"2028",status:"amber",badge:"$500K Expansion",emoji:"⚙️",
+  {id:"donaldson",name:"Donaldson Company, Inc.",ind:"Manufacturing — Industrial",city:"Minneapolis, MN",arr:300951,renewal:"2028",status:"amber",badge:"$500K Expansion",emoji:"⚙️",am:"Keith Kramer",renewalRep:"Stephen Powell",
    who:"Donaldson Company is a global manufacturer of filtration systems for industrial equipment, engines, and clean environments. 15,500 employees, $3.9B revenue.",
    why:["IDMC for cloud data integration across manufacturing operations","MDM + CDGC expansion for data governance","Competing vs Snowflake/Databricks native cataloging — positioned as agnostic enterprise catalog"],
    useCase:"As a global filtration manufacturer, Donaldson manages complex product, supplier, and equipment data across global operations. They use IDMC for data integration and are evaluating MDM + CDGC for a unified data governance layer.",
@@ -669,7 +670,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["Nov 19: Email: Re: Heather (not connecting)","Nov 2026: Call: No Answer x3"]},
 
-  {id:"msci",name:"MSCI Inc.",ind:"Business Services / Financial Data",city:"New York, NY",arr:337189,renewal:"2028",status:"amber",badge:"$390K Q4",emoji:"📈",
+  {id:"msci",name:"MSCI Inc.",ind:"Business Services / Financial Data",city:"New York, NY",arr:337189,renewal:"2028",status:"amber",badge:"$390K Q4",emoji:"📈",am:"Christopher Corrigan",renewalRep:"Stephen Powell",
    who:"MSCI Inc. is a leading provider of investment decision support tools — including global equity indices (MSCI World), ESG ratings, real estate analytics, and risk models. 6,295 employees, $3.1B revenue.",
    why:["IDMC for data integration across financial analytics platforms","MDM Add-On in qualification ($290K) — financial master data","CDGC in Identify stage ($100K) — data cataloging for investment data"],
    useCase:"As a global provider of investment indices and analytics, MSCI manages vast amounts of financial security data, ESG ratings, and real estate analytics. They use IDMC for integration and are expanding to MDM for financial master data and CDGC for catalog and lineage.",
@@ -679,7 +680,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["Nov 25: Email: Re: 15 min at re:Invent?","Nov 23: Email: 15 min at re:Invent?"]},
 
-  {id:"crowncastle",name:"Crown Castle USA, Inc.",ind:"Telecommunications",city:"Canonsburg, PA",arr:323888,renewal:"Mar 2027",status:"amber",badge:"Usage Dropping",emoji:"📡",
+  {id:"crowncastle",name:"Crown Castle USA, Inc.",ind:"Telecommunications",city:"Canonsburg, PA",arr:323888,renewal:"Mar 2027",status:"amber",badge:"Usage Dropping",emoji:"📡",am:"Malcolm McMillan",renewalRep:"Rachel Williams",
    who:"Crown Castle is the largest provider of shared wireless infrastructure in the US — ~40,000 cell towers, ~115,000 small cells, 85,000 route miles of fiber. 4,000 employees, $4.3B revenue.",
    why:["IDMC for data integration across tower, fiber, and cell infrastructure asset management","Cloud-native platform for managing lease, tenant, and asset data at scale"],
    useCase:"As America's largest cell tower and fiber infrastructure company, Crown Castle manages complex asset, lease, and tenant data across tens of thousands of sites. They use IDMC to integrate this data across tower management, billing, and operations systems. Usage has dropped over recent months — a risk flag.",
@@ -689,7 +690,7 @@ var D = [
    support:"No support cases in last 6 months — consistent with reported usage drop.",
    activity:["Nov 18: Email: Re: Siva, for AWS re:Invent 26","Nov 13: Email: Informatica Intro","Nov 05: Email: Siva for AWS re:Invent 26"]},
 
-  {id:"pseg",name:"Public Service Enterprise Group (PSEG)",ind:"Energy / Utilities",city:"Newark, NJ",arr:140400,renewal:"2027",status:"amber",badge:"PC Maintenance",emoji:"⚡",
+  {id:"pseg",name:"Public Service Enterprise Group (PSEG)",ind:"Energy / Utilities",city:"Newark, NJ",arr:140400,renewal:"2027",status:"amber",badge:"PC Maintenance",emoji:"⚡",am:"Jeff Mason",renewalRep:"Rob Sgarbossa",
    who:"PSEG is a major energy and utility company serving New Jersey and Long Island — providing electricity and gas to ~3.8M customers. 13,189 employees, $12.2B revenue.",
    why:["PowerCenter for data integration across utility operations, grid management, and customer billing","DaaS evaluation for customer address validation ($25K)"],
    useCase:"As a major utility company managing electricity and gas for millions of customers, PSEG uses PowerCenter to integrate grid management, customer billing, and regulatory reporting data.",
@@ -699,7 +700,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["Nov 18: Call: Wrong Number","Nov 6: Call: No Answer","Nov 2: Reply: Re: Supporting PSEG"]},
 
-  {id:"seaboard",name:"Seaboard Corporation",ind:"Agribusiness / Shipping",city:"Merriam, KS",arr:197863,renewal:"Sep 2027",status:"amber",badge:"Expansion Active",emoji:"🌽",
+  {id:"seaboard",name:"Seaboard Corporation",ind:"Agribusiness / Shipping",city:"Merriam, KS",arr:197863,renewal:"Sep 2027",status:"amber",badge:"Expansion Active",emoji:"🌽",am:"Dylan Blake",renewalRep:"Anix Patel",
    who:"Seaboard Corporation is a diversified conglomerate with operations in pork production, ocean shipping, sugar, and power generation across the Americas and Africa. $9.7B revenue.",
    why:["IDMC for data integration across diverse agribusiness and shipping operations across global geographies","IPU expansion for a data lake use case signals growing adoption"],
    useCase:"As a diversified conglomerate with global agricultural and shipping operations, Seaboard uses IDMC to connect data across business units and geographies. IPU expansion for a data lake use case signals growing adoption.",
@@ -709,7 +710,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["No recent tasks logged"]},
 
-  {id:"nextgen",name:"NextGen Healthcare, Inc.",ind:"Software / Healthcare",city:"Fredericksburg, VA",arr:179182,renewal:"Jun 2027",status:"amber",badge:"Pilot Renewal",emoji:"🏥",
+  {id:"nextgen",name:"NextGen Healthcare, Inc.",ind:"Software / Healthcare",city:"Fredericksburg, VA",arr:179182,renewal:"Jun 2027",status:"amber",badge:"Pilot Renewal",emoji:"🏥",am:"Jeff Romano",renewalRep:"Alexander Pompa",
    who:"NextGen Healthcare provides EHR (Electronic Health Records) software and practice management solutions for ambulatory healthcare. 19,054 employees, $5B revenue.",
    why:["IDMC for data integration connecting clinical, financial, and practice management data","CDGC + MDM Pilot added in 2025 for data governance expansion"],
    useCase:"As a healthcare software company managing EHR and practice management data for thousands of ambulatory providers, NextGen uses IDMC for data integration and is piloting CDGC and MDM for data governance.",
@@ -719,7 +720,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["No recent tasks logged"]},
 
-  {id:"appfolio",name:"AppFolio, Inc.",ind:"Software / Real Estate",city:"Santa Barbara, CA",arr:35100,renewal:"Sep 2027",status:"amber",badge:"$150K Expansion",emoji:"🏠",
+  {id:"appfolio",name:"AppFolio, Inc.",ind:"Software / Real Estate",city:"Santa Barbara, CA",arr:35100,renewal:"Sep 2027",status:"amber",badge:"$150K Expansion",emoji:"🏠",am:"Kevin Keene",renewalRep:"Praneth Rai",
    who:"AppFolio provides cloud-based property management and real estate software for residential and commercial property managers. 1,702 employees, $951M revenue.",
    why:["DaaS (email verification + hygiene) for property manager and tenant contact data quality","Data Classification expansion in qualification ($150K)"],
    useCase:"As a real estate software company managing property manager and tenant contact data, AppFolio uses Informatica DaaS for email verification and hygiene across their platform users. Data Classification expansion would extend governance into their data estate.",
@@ -729,7 +730,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["No recent tasks logged"]},
 
-  {id:"americanbank",name:"American National Bank",ind:"Banking",city:"Omaha, NE",arr:57427,renewal:"TBD",status:"amber",badge:"Unknown Renewal",emoji:"🏦",
+  {id:"americanbank",name:"American National Bank",ind:"Banking",city:"Omaha, NE",arr:57427,renewal:"TBD",status:"amber",badge:"Unknown Renewal",emoji:"🏦",am:"Jamie Caloggero",renewalRep:"Stephen Powell",
    who:"American National Bank is a regional bank based in Omaha, Nebraska providing personal and commercial banking services.",
    why:["IDMC for data integration across banking operations and customer data systems"],
    useCase:"As a regional bank, American National Bank uses IDMC to integrate banking transaction and customer data across their core systems.",
@@ -739,7 +740,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["No recent tasks logged"]},
 
-  {id:"oracle",name:"Oracle Corporation",ind:"Software & Technology",city:"Austin, TX",arr:748564,renewal:"Mar 2028",status:"green",badge:"Stable",emoji:"☁️",
+  {id:"oracle",name:"Oracle Corporation",ind:"Software & Technology",city:"Austin, TX",arr:748564,renewal:"Mar 2028",status:"green",badge:"Stable",emoji:"☁️",am:"Rebekah Grippa",renewalRep:"Ojas Wandalkar",
    who:"Oracle Corporation is a global enterprise software and cloud technology company — ERP, database, cloud infrastructure, and applications. 141,000 employees, $67B revenue. Oracle uses Informatica internally and through OEM arrangements.",
    why:["IICS for data integration within Oracle product suite","OEM arrangement for Informatica capabilities embedded in Oracle products","Highest ARR account at $748K"],
    useCase:"Oracle uses Informatica IICS and OEM capabilities internally and within their product offerings for data integration. As the highest-ARR account in the portfolio, maintaining relationship health and understanding usage is critical.",
@@ -749,7 +750,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["No recent tasks logged"]},
 
-  {id:"meritor",name:"Meritor, Inc.",ind:"Automotive",city:"Troy, MI",arr:207022,renewal:"Dec 2027",status:"green",badge:"Stable",emoji:"🚛",
+  {id:"meritor",name:"Meritor, Inc.",ind:"Automotive",city:"Troy, MI",arr:207022,renewal:"Dec 2027",status:"green",badge:"Stable",emoji:"🚛",am:"Michael Nagrant",renewalRep:"Stephen Powell",
    who:"Meritor is a global supplier of drivetrain, mobility, braking and aftermarket solutions for commercial vehicles. 67,400 employees, $33.7B revenue (Cummins parent).",
    why:["IDMC for data integration across automotive manufacturing and supply chain systems"],
    useCase:"As a global automotive supplier, Meritor uses IDMC to integrate manufacturing, supply chain, and aftermarket data across their operations.",
@@ -759,7 +760,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["No recent tasks logged"]},
 
-  {id:"concentrix",name:"Concentrix Solutions Corporation",ind:"BPO / Software Services",city:"Pittsford, NY",arr:257153,renewal:"Jan 2028",status:"green",badge:"Stable",emoji:"🌐",
+  {id:"concentrix",name:"Concentrix Solutions Corporation",ind:"BPO / Software Services",city:"Pittsford, NY",arr:257153,renewal:"Jan 2028",status:"green",badge:"Stable",emoji:"🌐",am:"Charles Ellis",renewalRep:"Stephen Powell",
    who:"Concentrix is a global business services company providing customer experience management, analytics, and digital transformation services. 455,000 employees, $9.8B revenue.",
    why:["IDMC for data integration across global BPO and analytics operations"],
    useCase:"As a global BPO and CX company, Concentrix uses IDMC to integrate customer data, analytics, and operational data across their global delivery centres.",
@@ -769,7 +770,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["Oct 30: Call: No Answer"]},
 
-  {id:"brinks",name:"The Brinks Company",ind:"Transportation / Security",city:"Richmond, VA",arr:345387,renewal:"Dec 2027",status:"green",badge:"Stable",emoji:"🛡️",
+  {id:"brinks",name:"The Brinks Company",ind:"Transportation / Security",city:"Richmond, VA",arr:345387,renewal:"Dec 2027",status:"green",badge:"Stable",emoji:"🛡️",am:"Charles Ellis",renewalRep:"Stephen Powell",
    who:"Brinks is the world's largest secure logistics company — cash management, armored transport, digital retail solutions. 65,400 employees, $5.3B revenue.",
    why:["IDMC (900 IPUs, usage ~600) for logistics and operations data integration","MDM SaaS for master data management of physical assets, routes, and entities"],
    useCase:"As a global secure logistics company managing cash-in-transit routes, armored vehicles, and retail security operations, Brinks uses IDMC for data integration and MDM for entity master data across their global operations.",
@@ -779,7 +780,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["No recent tasks logged"]},
 
-  {id:"netjets",name:"NetJets Aviation, Inc.",ind:"Transportation / Aviation",city:"Columbus, OH",arr:335606,renewal:"Sep 2027",status:"green",badge:"Just Renewed",emoji:"✈️",
+  {id:"netjets",name:"NetJets Aviation, Inc.",ind:"Transportation / Aviation",city:"Columbus, OH",arr:335606,renewal:"Sep 2027",status:"green",badge:"Just Renewed",emoji:"✈️",am:"Jeff Boyarsky",renewalRep:"Jay Benedetti",
    who:"NetJets is the world's largest private aviation company — fractional aircraft ownership and charter services. 6,157 employees, $157M revenue (Berkshire Hathaway subsidiary).",
    why:["IDMC for data integration across aviation operations, flight scheduling, and fractional ownership data management"],
    useCase:"As a global private aviation company managing fractional ownership, flight scheduling, and aircraft operations data, NetJets uses IDMC to integrate operational and customer data across their aviation management systems.",
@@ -789,7 +790,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["No recent tasks logged"]},
 
-  {id:"apextool",name:"Apex Tool Group, LLC",ind:"CPG / Manufacturing",city:"Sparks Glencoe, MD",arr:344316,renewal:"Nov 2027",status:"green",badge:"Stable",emoji:"🔧",
+  {id:"apextool",name:"Apex Tool Group, LLC",ind:"CPG / Manufacturing",city:"Sparks Glencoe, MD",arr:344316,renewal:"Nov 2027",status:"green",badge:"Stable",emoji:"🔧",am:"Daniel Potvin",renewalRep:"Stephen Powell",
    who:"Apex Tool Group is a global manufacturer of hand and power tools, electronic assembly tools, and specialty industrial tools. 65,320 employees, $3.3B revenue.",
    why:["IDMC for data integration across global manufacturing and tool distribution operations"],
    useCase:"As a global tool manufacturer, Apex Tool uses IDMC to integrate manufacturing, supply chain, and distribution data across their worldwide operations.",
@@ -799,7 +800,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["Nov 24: Call: No Answer","Nov 9: IPU usage check task with David Osterberg"]},
 
-  {id:"surescripts",name:"Surescripts, LLC",ind:"Healthcare / Pharmacy",city:"Arlington, VA",arr:43932,renewal:"Sep 2028",status:"green",badge:"Stable",emoji:"💊",
+  {id:"surescripts",name:"Surescripts, LLC",ind:"Healthcare / Pharmacy",city:"Arlington, VA",arr:43932,renewal:"Sep 2028",status:"green",badge:"Stable",emoji:"💊",am:"Michael O'Brien",renewalRep:"Stephen Powell",
    who:"Surescripts operates the nation's largest electronic prescribing network connecting pharmacies, prescribers, and healthcare organisations. 191 employees, $46M revenue.",
    why:["IICS for data integration across the prescription network — connecting pharmacies, prescribers, and payers"],
    useCase:"As the nation's largest e-prescribing network, Surescripts uses IICS to integrate prescription data across healthcare stakeholders.",
@@ -809,7 +810,7 @@ var D = [
    support:"No support cases in last 6 months.",
    activity:["No recent tasks logged"]},
 
-  {id:"marylandhbe",name:"Maryland Health Benefit Exchange",ind:"Government / Healthcare",city:"Baltimore, MD",arr:112613,renewal:"Jul 2027",status:"green",badge:"Stable",emoji:"🏥",
+  {id:"marylandhbe",name:"Maryland Health Benefit Exchange",ind:"Government / Healthcare",city:"Baltimore, MD",arr:112613,renewal:"Jul 2027",status:"green",badge:"Stable",emoji:"🏥",am:"Robert Russell",renewalRep:"Dale Tabor",
    who:"Maryland Health Benefit Exchange is the state agency managing Maryland's health insurance marketplace under the ACA. 60 employees, $6.8M revenue.",
    why:["IDMC for data integration across state health insurance enrollment, eligibility, and benefits data systems"],
    useCase:"As a state health insurance marketplace, Maryland HBE uses IDMC to integrate enrollment, eligibility, and benefits data across state health systems.",
@@ -846,7 +847,7 @@ var cfg = {
 };
 
 // ── ADVANCED FILTERS ──
-var advFilters = {statuses:[], quarters:[], arrMin:0, arrMax:0};
+var advFilters = {statuses:[], quarters:[], arrMin:0, arrMax:0, ams:[]};
 var advFilterOpen = false;
 
 function getQuarterLabel(renewal){
@@ -909,23 +910,34 @@ function renderAdvFilter(){
     var isOn=advFilters.arrMin===opt.min&&advFilters.arrMax===opt.max;
     html+="<button class='af-pill"+(isOn?" on":"")+"' onclick='setArrFilter("+opt.min+","+opt.max+")'>"+opt.label+"</button>";
   });
-  if(total>0) html+="<button class='af-clear' onclick='clearAdvFilters()'>✕ Clear all</button>";
   html+="</div>";
+
+  var amMap={};
+  D.forEach(function(a){ if(a.am && a.am!=="—") amMap[a.am]=true; });
+  var amList=Object.keys(amMap).sort();
+  html+="<div class='af-row'><span class='af-label'>Account Mgr</span>";
+  amList.forEach(function(am){
+    var on=advFilters.ams.indexOf(am)>-1?" on":"";
+    html+="<button class='af-pill"+on+"' onclick='toggleAF(\"am\",\""+am.replace(/'/g,"\\'")+"\")'>" + am.split(" ").slice(-1)[0] + "</button>";
+  });
+  html+="</div>";
+
+  if(total>0) html+="<div class='af-row'><span class='af-label'></span><button class='af-clear' onclick='clearAdvFilters()'>✕ Clear all</button></div>";
 
   panel.innerHTML=html;
   updateAFBadge();
 }
 
 function toggleAF(type,value){
-  var arr=type==="status"?advFilters.statuses:advFilters.quarters;
+  var arr=type==="status"?advFilters.statuses:type==="am"?advFilters.ams:advFilters.quarters;
   var idx=arr.indexOf(value);
   if(idx>-1) arr.splice(idx,1); else arr.push(value);
   renderAdvFilter(); renderGrid();
 }
 function setArrFilter(mn,mx){ advFilters.arrMin=mn; advFilters.arrMax=mx; renderAdvFilter(); renderGrid(); }
-function clearAdvFilters(){ advFilters={statuses:[],quarters:[],arrMin:0,arrMax:0}; renderAdvFilter(); renderGrid(); }
+function clearAdvFilters(){ advFilters={statuses:[],quarters:[],arrMin:0,arrMax:0,ams:[]}; renderAdvFilter(); renderGrid(); }
 function updateAFBadge(){
-  var count=advFilters.statuses.length+advFilters.quarters.length+(advFilters.arrMin>0||advFilters.arrMax>0?1:0);
+  var count=advFilters.statuses.length+advFilters.quarters.length+advFilters.ams.length+(advFilters.arrMin>0||advFilters.arrMax>0?1:0);
   var badge=document.getElementById("afBadge");
   if(badge){badge.style.display=count>0?"inline-flex":"none"; badge.textContent=count;}
   var btn=document.getElementById("advFilterBtn");
@@ -990,13 +1002,15 @@ function renderGrid(){
     var ms = !srch
       || a.name.toLowerCase().indexOf(srch) > -1
       || a.ind.toLowerCase().indexOf(srch) > -1
-      || a.city.toLowerCase().indexOf(srch) > -1;
+      || a.city.toLowerCase().indexOf(srch) > -1
+      || (a.am||"").toLowerCase().indexOf(srch) > -1
+      || (a.renewalRep||"").toLowerCase().indexOf(srch) > -1;
     var mf = filt === "all" || a.status === filt;
     var mSt = advFilters.statuses.length===0 || advFilters.statuses.indexOf(a.status)>-1;
     var mQt = advFilters.quarters.length===0 || (function(){ var ql=getQuarterLabel(a.renewal); return !!ql && advFilters.quarters.indexOf(ql)>-1; })();
-
+    var mAm = advFilters.ams.length===0 || advFilters.ams.indexOf(a.am)>-1;
     var mAr = (advFilters.arrMin===0 && advFilters.arrMax===0) || (a.arr>=advFilters.arrMin && (advFilters.arrMax===0 || a.arr<=advFilters.arrMax));
-    return ms && mf && mSt && mQt && mAr;
+    return ms && mf && mSt && mQt && mAm && mAr;
   });
 
   list.sort(function(x, y){
@@ -1038,6 +1052,7 @@ function renderGrid(){
     rows += "<td class='cell-arr'>" + fmt(a.arr) + "</td>";
     rows += "<td class='cell-ren'" + (renStyle ? " style='" + renStyle + "'" : "") + ">" + fmtRenewal(a.renewal) + "</td>";
     rows += "<td class='cell-pip'>" + (pip > 0 ? fmt(pip) : "<span style='color:var(--text5)'>—</span>") + "</td>";
+    rows += "<td style='font-size:11px'><span style='color:var(--text2);font-weight:600'>" + (a.am||"—") + "</span><br><span style='color:var(--text4);font-size:10px'>" + (a.renewalRep||"—") + "</span></td>";
     rows += "<td>" + notesCell + "</td>";
     rows += "<td><span class='view-link'>Open →</span></td>";
     rows += "</tr>";
@@ -1050,7 +1065,7 @@ function renderGrid(){
     "<td style='font-weight:800;color:#4f6ef7'>" + fmt(totalArr) + "</td>" +
     "<td></td>" +
     "<td style='font-weight:800;color:#059669'>" + (totalPip > 0 ? fmt(totalPip) : "—") + "</td>" +
-    "<td colspan='2'></td>" +
+    "<td colspan='3'></td>" +
     "</tr>";
 }
 
@@ -1070,10 +1085,10 @@ function sortBy(col, th){
 }
 
 function exportCSV(){
-  var rows = [["#","Status","Account","Industry","Location","ARR","Renewal","Pipeline","Opps"]];
+  var rows = [["#","Status","Account","Industry","Location","ARR","Renewal","Pipeline","Opps","Account Manager","Renewal Rep"]];
   for(var i = 0; i < D.length; i++){
     var a = D[i];
-    rows.push([i+1, a.badge, a.name, a.ind, a.city, a.arr, a.renewal, pipTotal(a), a.opps.length]);
+    rows.push([i+1, a.badge, a.name, a.ind, a.city, a.arr, a.renewal, pipTotal(a), a.opps.length, a.am||"", a.renewalRep||""]);
   }
   var csv = rows.map(function(r){
     return r.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(",");
