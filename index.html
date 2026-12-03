@@ -234,62 +234,62 @@ body.light .spill.g{background:rgba(16,185,129,.1);color:#047857}
 .empty{font-size:13px;color:var(--text5);font-style:italic}
 
 /* COMMENTS */
-.cmtwrap{max-width:760px}
-.cmt-role-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border)}
-.cmt-role-pill{padding:4px 13px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid var(--border2);color:var(--text3);background:transparent;transition:all .15s;white-space:nowrap}
-.cmt-role-pill:hover{color:var(--text2);border-color:var(--text4)}
-.cmt-role-pill.on{color:#fff;border-color:transparent}
-.crp-all.on{background:#334155}
-.crp-am.on{background:#1d4ed8}
-.crp-renewals.on{background:#065f46}
-.crp-ips.on{background:#5b21b6}
-.crp-gcc.on{background:#92400e}
-.crp-csa.on{background:#0e7490}
-.cmt{background:var(--cmt-bg);border:1px solid var(--border3);border-radius:12px;padding:16px;margin-bottom:10px;transition:background .25s,border .25s}
+/* COMMENTS — two-panel layout */
+.disc-wrap{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+@media(max-width:900px){.disc-wrap{grid-template-columns:1fr}}
+.disc-panel{display:flex;flex-direction:column;gap:0}
+.disc-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.disc-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.disc-icon.customer{background:rgba(79,110,247,.15)}
+.disc-icon.internal{background:rgba(16,185,129,.15)}
+.disc-title{font-size:14px;font-weight:700;color:var(--text)}
+.disc-sub{font-size:11px;color:var(--text4);margin-top:1px}
+.disc-feed{max-height:420px;overflow-y:auto;padding-right:4px;margin-bottom:12px}
+.disc-feed::-webkit-scrollbar{width:4px}
+.disc-feed::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:4px}
+.cmt{background:var(--cmt-bg);border:1px solid var(--border3);border-radius:11px;padding:13px 14px;margin-bottom:9px;transition:background .25s,border .25s}
 .cmt.role-am{border-left:3px solid #3b82f6}
 .cmt.role-renewals{border-left:3px solid #10b981}
 .cmt.role-ips{border-left:3px solid #9f7aea}
 .cmt.role-gcc{border-left:3px solid #f59e0b}
 .cmt.role-csa{border-left:3px solid #06b6d4}
-.cmt-head{display:flex;align-items:center;gap:10px;margin-bottom:9px;flex-wrap:wrap}
-.cmt-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+.cmt-head{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+.cmt-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0}
+.av-customer{background:linear-gradient(135deg,#4f6ef7,#7c3aed)}
 .av-am{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
 .av-renewals{background:linear-gradient(135deg,#10b981,#065f46)}
 .av-ips{background:linear-gradient(135deg,#9f7aea,#5b21b6)}
 .av-gcc{background:linear-gradient(135deg,#f59e0b,#92400e)}
 .av-csa{background:linear-gradient(135deg,#06b6d4,#0e7490)}
-.av-default{background:linear-gradient(135deg,#4f6ef7,#9f7aea)}
-.cmt-author{font-size:13px;font-weight:600;color:var(--text)}
-.cmt-time{font-size:11px;color:var(--text5);margin-left:2px}
-.cmt-role-tag{padding:2px 9px;border-radius:8px;font-size:10px;font-weight:700;white-space:nowrap}
+.cmt-author{font-size:12px;font-weight:600;color:var(--text)}
+.cmt-time{font-size:10px;color:var(--text5)}
+.cmt-tag{padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700;white-space:nowrap;margin-left:auto}
+.ct-note{background:rgba(79,110,247,.12);color:#4f6ef7}
+.ct-call{background:rgba(124,58,237,.12);color:#7c3aed}
+.ct-risk{background:rgba(239,68,68,.12);color:#dc2626}
+.ct-action{background:rgba(16,185,129,.12);color:#059669}
 .rt-am{background:rgba(59,130,246,.12);color:#3b82f6}
 .rt-renewals{background:rgba(16,185,129,.12);color:#059669}
 .rt-ips{background:rgba(159,122,234,.12);color:#9f7aea}
 .rt-gcc{background:rgba(245,158,11,.12);color:#d97706}
 .rt-csa{background:rgba(6,182,212,.12);color:#0891b2}
-.cmt-type{padding:2px 8px;border-radius:8px;font-size:10px;font-weight:600}
-.ct-note{background:rgba(79,110,247,.12);color:#4f6ef7}
-.ct-call{background:rgba(124,58,237,.12);color:#7c3aed}
-.ct-risk{background:rgba(239,68,68,.12);color:#dc2626}
-.ct-action{background:rgba(16,185,129,.12);color:#059669}
-.cmt-body{font-size:13px;color:var(--text2);line-height:1.65;white-space:pre-wrap;margin-top:4px}
-.add-cmt{background:var(--cmt-bg);border:1px solid var(--border3);border-radius:12px;padding:18px;margin-top:16px;transition:background .25s}
-.add-cmt-label{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text4);font-weight:600;margin-bottom:14px}
-.cmt-role-select{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.cmt-role-opt{padding:5px 13px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid var(--border2);color:var(--text3);background:transparent;transition:all .15s;user-select:none}
-.cmt-role-opt:hover{color:var(--text2);border-color:var(--text4)}
-.cmt-role-opt.sel{color:#fff;border-color:transparent}
-.cro-am.sel{background:#1d4ed8}.cro-renewals.sel{background:#065f46}.cro-ips.sel{background:#5b21b6}.cro-gcc.sel{background:#92400e}.cro-csa.sel{background:#0e7490}
-textarea.cinput{width:100%;background:var(--cin-bg);border:1px solid var(--border2);border-radius:9px;padding:12px 14px;color:var(--text);font-size:13px;resize:vertical;min-height:80px;outline:none;font-family:inherit;line-height:1.5;transition:background .25s,border .25s}
-textarea.cinput:focus{border-color:#4f6ef7}
-.cmt-actions{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
-.cmt-edit-btn{background:transparent;border:none;cursor:pointer;font-size:11px;color:var(--text4);padding:2px 7px;border-radius:6px;transition:background .15s,color .15s}
+.cmt-body{font-size:12px;color:var(--text2);line-height:1.6;white-space:pre-wrap}
+.cmt-btn-row{display:flex;gap:3px;margin-left:auto}
+.cmt-edit-btn,.cmt-del-btn{background:transparent;border:none;cursor:pointer;font-size:11px;color:var(--text5);padding:2px 6px;border-radius:5px;transition:all .15s}
 .cmt-edit-btn:hover{background:var(--border2);color:var(--text)}
-.cmt-del-btn{background:transparent;border:none;cursor:pointer;font-size:11px;color:var(--text5);padding:2px 7px;border-radius:6px;transition:background .15s,color .15s}
 .cmt-del-btn:hover{background:#fee2e2;color:#ef4444}
-.cmt-btn-row{display:flex;gap:4px;margin-left:auto;align-items:center}
-select.ctsel{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:7px 12px;color:var(--text2);font-size:12px;cursor:pointer;outline:none}
-.cmt-empty{color:var(--text5);font-size:13px;font-style:italic;padding:20px 0;text-align:center}
+.disc-compose{background:var(--cmt-bg);border:1px solid var(--border3);border-radius:11px;padding:14px;transition:background .25s}
+.compose-label{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text4);font-weight:600;margin-bottom:10px}
+.role-opts{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.role-opt{padding:4px 11px;border-radius:16px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid var(--border2);color:var(--text3);background:transparent;transition:all .15s;user-select:none}
+.role-opt:hover{color:var(--text2);border-color:var(--text4)}
+.role-opt.sel{color:#fff;border-color:transparent}
+.ro-am.sel{background:#1d4ed8}.ro-renewals.sel{background:#065f46}.ro-ips.sel{background:#5b21b6}.ro-gcc.sel{background:#92400e}.ro-csa.sel{background:#0e7490}
+textarea.cinput{width:100%;background:var(--cin-bg);border:1px solid var(--border2);border-radius:9px;padding:11px 13px;color:var(--text);font-size:13px;resize:vertical;min-height:72px;outline:none;font-family:inherit;line-height:1.5;transition:background .25s,border .25s}
+textarea.cinput:focus{border-color:#4f6ef7}
+.cmt-actions{display:flex;gap:8px;margin-top:9px;align-items:center}
+select.ctsel{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:6px 11px;color:var(--text2);font-size:12px;cursor:pointer;outline:none}
+.cmt-empty{color:var(--text5);font-size:12px;font-style:italic;padding:16px 0;text-align:center}
 
 /* AI */
 .aiwrap{display:flex;flex-direction:column;height:calc(100vh - 200px);max-height:720px;max-width:800px}
@@ -1262,95 +1262,164 @@ function renderPane(id){
 }
 
 // ── COMMENTS ──
-var cmtRoleFilter = "all";
-var cmtSelectedRole = "am";
+var internal = JSON.parse(localStorage.getItem("csm_internal") || "{}");
+var intSelectedRole = "am";
 
-var ROLES = [
-  {key:"am",     label:"Account Manager", short:"AM"},
-  {key:"renewals",label:"Renewals Rep",   short:"Renewals"},
-  {key:"ips",    label:"IPS",             short:"IPS"},
-  {key:"gcc",    label:"GCC",             short:"GCC"},
-  {key:"csa",    label:"CSA",             short:"CSA"}
+var INT_ROLES = [
+  {key:"am",       label:"Account Manager", short:"AM"},
+  {key:"renewals", label:"Renewals Rep",     short:"Renewals"},
+  {key:"ips",      label:"IPS",              short:"IPS"},
+  {key:"gcc",      label:"GCC",              short:"GCC"},
+  {key:"csa",      label:"CSA",              short:"CSA"}
 ];
 
-function roleLabel(key){ for(var i=0;i<ROLES.length;i++) if(ROLES[i].key===key) return ROLES[i].label; return key; }
-function roleShort(key){ for(var i=0;i<ROLES.length;i++) if(ROLES[i].key===key) return ROLES[i].short; return key; }
-function roleAvClass(key){ return "av-"+(key||"default"); }
-
-function setCmtRoleFilter(r){
-  cmtRoleFilter=r;
-  renderComments();
-}
-function setCmtRole(r){
-  cmtSelectedRole=r;
-  var opts=document.querySelectorAll(".cmt-role-opt");
+function setIntRole(r){
+  intSelectedRole=r;
+  var opts=document.querySelectorAll(".role-opt");
   for(var i=0;i<opts.length;i++){
     opts[i].classList.remove("sel");
     if(opts[i].getAttribute("data-role")===r) opts[i].classList.add("sel");
   }
 }
 
+function buildCmtItem(c, idx, section){
+  var typeMap={note:"📝 Note",call:"📞 Call",risk:"⚠ Risk",action:"✅ Action"};
+  var avCls = section==="internal" ? "av-"+(c.role||"am") : "av-customer";
+  var roleCls = section==="internal" && c.role ? " role-"+c.role : "";
+  var tagHtml = section==="internal"
+    ? "<span class='cmt-tag rt-"+(c.role||"am")+"'>"+({am:"AM",renewals:"Renewals",ips:"IPS",gcc:"GCC",csa:"CSA"}[c.role]||c.role)+"</span>"
+    : "<span class='cmt-tag ct-"+(c.type||"note")+"'>"+(typeMap[c.type]||c.type)+"</span>";
+  return "<div class='cmt"+roleCls+"' id='cmt-"+section+"-"+idx+"'>" +
+    "<div class='cmt-head'>" +
+    "<div class='cmt-av "+avCls+"'>"+(c.author||"?").charAt(0).toUpperCase()+"</div>" +
+    "<div style='flex:1;min-width:0'><div class='cmt-author'>"+(c.author||"")+"</div><div class='cmt-time'>"+(c.time||"")+(c.edited?" · edited":"")+"</div></div>" +
+    tagHtml +
+    "<div class='cmt-btn-row'>" +
+    "<button class='cmt-edit-btn' onclick='editCmt("+idx+",\""+section+"\")'>✏</button>" +
+    "<button class='cmt-del-btn' onclick='delCmt("+idx+",\""+section+"\")'>✕</button>" +
+    "</div></div>" +
+    "<div class='cmt-body' id='cmt-body-"+section+"-"+idx+"'>"+(c.text||"")+"</div></div>";
+}
+
 function renderComments(){
-  var allList = comments[cur.id] || [];
-  var list = cmtRoleFilter==="all" ? allList : allList.filter(function(c){ return c.role===cmtRoleFilter; });
+  var custList = comments[cur.id] || [];
+  var intList  = internal[cur.id]  || [];
 
-  var roleCounts = {all: allList.length};
-  ROLES.forEach(function(r){ roleCounts[r.key]=allList.filter(function(c){return c.role===r.key;}).length; });
+  var custFeed = custList.length===0
+    ? "<div class='cmt-empty'>No notes yet.</div>"
+    : custList.map(function(c,i){ return buildCmtItem(c,i,"customer"); }).join("");
 
-  var filterBar = "<div class='cmt-role-bar'>";
-  filterBar += "<button class='cmt-role-pill crp-all"+(cmtRoleFilter==="all"?" on":"")+"' onclick='setCmtRoleFilter(\"all\")'>All ("+roleCounts.all+")</button>";
-  ROLES.forEach(function(r){
-    filterBar += "<button class='cmt-role-pill crp-"+r.key+(cmtRoleFilter===r.key?" on":"")+"' onclick='setCmtRoleFilter(\""+r.key+"\")'>" + r.short + (roleCounts[r.key]>0?" ("+roleCounts[r.key]+")":"") + "</button>";
-  });
-  filterBar += "</div>";
+  var intFeed = intList.length===0
+    ? "<div class='cmt-empty'>No internal discussions yet.</div>"
+    : intList.map(function(c,i){ return buildCmtItem(c,i,"internal"); }).join("");
 
-  var cmtHtml = list.length === 0
-    ? "<div class='cmt-empty'>No discussions yet" + (cmtRoleFilter!=="all"?" for "+roleLabel(cmtRoleFilter):"") + ".</div>"
-    : list.map(function(c, i){
-        var realIdx = allList.indexOf(c);
-        var avCls = roleAvClass(c.role);
-        var roleCls = c.role ? "role-"+c.role : "";
-        var typeLabel = {note:"📝 Note",call:"📞 Call",risk:"⚠ Risk",action:"✅ Action"}[c.type]||c.type;
-        return "<div class='cmt "+roleCls+"' id='cmt-"+realIdx+"'>" +
-          "<div class='cmt-head'>" +
-          "<div class='cmt-av "+avCls+"'>" + (c.author||"?").charAt(0).toUpperCase() + "</div>" +
-          "<div style='min-width:0'><span class='cmt-author'>" + (c.author||"") + "</span><span class='cmt-time'> · " + c.time + (c.edited?" · edited":"") + "</span></div>" +
-          "<span class='cmt-role-tag rt-"+(c.role||"note")+"'>" + roleShort(c.role||"") + "</span>" +
-          "<span class='cmt-type ct-"+(c.type||"note")+"'>" + typeLabel + "</span>" +
-          "<div class='cmt-btn-row'><button class='cmt-edit-btn' onclick='editComment("+realIdx+")'>✏</button>" +
-          "<button class='cmt-del-btn' onclick='deleteComment("+realIdx+")'>✕</button></div>" +
-          "</div>" +
-          "<div class='cmt-body' id='cmt-body-"+realIdx+"'>" + (c.text||"") + "</div></div>";
-      }).join("");
-
-  var roleOptHtml = "<div class='cmt-role-select'>";
-  ROLES.forEach(function(r){
-    roleOptHtml += "<div class='cmt-role-opt cro-"+r.key+(cmtSelectedRole===r.key?" sel":"")+"' data-role='"+r.key+"' onclick='setCmtRole(\""+r.key+"\")'>" + r.label + "</div>";
-  });
-  roleOptHtml += "</div>";
+  var roleOptsHtml = INT_ROLES.map(function(r){
+    return "<div class='role-opt ro-"+r.key+(intSelectedRole===r.key?" sel":"")+"' data-role='"+r.key+"' onclick='setIntRole(\""+r.key+"\")'>" + r.label + "</div>";
+  }).join("");
 
   g("pane-comments").innerHTML =
-    "<div class='cmtwrap'>" + filterBar + cmtHtml +
-    "<div class='add-cmt'>" +
-    "<div class='add-cmt-label'>New Discussion</div>" +
-    "<div style='font-size:11px;color:var(--text4);margin-bottom:8px;text-transform:uppercase;letter-spacing:.4px;font-weight:600'>Tag Role</div>" +
-    roleOptHtml +
-    "<textarea class='cinput' id='cmtText' placeholder='Add a note, call summary, risk update or action for this role…'></textarea>" +
-    "<div class='cmt-actions'><select class='ctsel' id='cmtType'>" +
-    "<option value='note'>📝 Note</option><option value='call'>📞 Call Summary</option>" +
-    "<option value='risk'>⚠ Risk Update</option><option value='action'>✅ Action Item</option>" +
-    "</select><button class='btn btn-blue' onclick='addComment()'>Post</button></div></div></div>";
+    "<div class='disc-wrap'>" +
+
+    // ── LEFT: Customer Notes ──
+    "<div class='disc-panel'>" +
+      "<div class='disc-header'>" +
+        "<div class='disc-icon customer'>📋</div>" +
+        "<div><div class='disc-title'>Customer Notes</div><div class='disc-sub'>Call logs, risk updates, action items</div></div>" +
+      "</div>" +
+      "<div class='disc-feed'>" + custFeed + "</div>" +
+      "<div class='disc-compose'>" +
+        "<div class='compose-label'>Add Note</div>" +
+        "<textarea class='cinput' id='custText' placeholder='Call summary, risk update, next steps…'></textarea>" +
+        "<div class='cmt-actions'>" +
+          "<select class='ctsel' id='custType'>" +
+            "<option value='note'>📝 Note</option>" +
+            "<option value='call'>📞 Call Summary</option>" +
+            "<option value='risk'>⚠ Risk Update</option>" +
+            "<option value='action'>✅ Action Item</option>" +
+          "</select>" +
+          "<button class='btn btn-blue' onclick='addCmt(\"customer\")'>Post</button>" +
+        "</div>" +
+      "</div>" +
+    "</div>" +
+
+    // ── RIGHT: Internal Discussion ──
+    "<div class='disc-panel'>" +
+      "<div class='disc-header'>" +
+        "<div class='disc-icon internal'>🔒</div>" +
+        "<div><div class='disc-title'>Internal Discussion</div><div class='disc-sub'>Team-only — AM, Renewals, IPS, GCC, CSA</div></div>" +
+      "</div>" +
+      "<div class='disc-feed'>" + intFeed + "</div>" +
+      "<div class='disc-compose'>" +
+        "<div class='compose-label'>Tag Role</div>" +
+        "<div class='role-opts'>" + roleOptsHtml + "</div>" +
+        "<textarea class='cinput' id='intText' placeholder='Internal note for the tagged team…'></textarea>" +
+        "<div class='cmt-actions'>" +
+          "<button class='btn btn-blue' onclick='addCmt(\"internal\")' style='margin-left:auto'>Post</button>" +
+        "</div>" +
+      "</div>" +
+    "</div>" +
+
+    "</div>"; // end disc-wrap
 }
 
-function addComment(){
-  var t = g("cmtText").value.trim();
-  var type = g("cmtType").value;
-  if(!t) return;
-  if(!comments[cur.id]) comments[cur.id] = [];
-  comments[cur.id].unshift({ author: cfg.name||"You", time: new Date().toLocaleString(), text: t, type: type, role: cmtSelectedRole });
-  localStorage.setItem("csm_comments", JSON.stringify(comments));
+function addCmt(section){
+  if(section==="customer"){
+    var t=g("custText").value.trim(); if(!t) return;
+    var type=g("custType").value;
+    if(!comments[cur.id]) comments[cur.id]=[];
+    comments[cur.id].unshift({author:cfg.name||"You",time:new Date().toLocaleString(),text:t,type:type});
+    localStorage.setItem("csm_comments",JSON.stringify(comments));
+  } else {
+    var t=g("intText").value.trim(); if(!t) return;
+    if(!internal[cur.id]) internal[cur.id]=[];
+    internal[cur.id].unshift({author:cfg.name||"You",time:new Date().toLocaleString(),text:t,role:intSelectedRole});
+    localStorage.setItem("csm_internal",JSON.stringify(internal));
+  }
   renderComments();
 }
+
+function addComment(){ addCmt("customer"); }
+
+function editCmt(i, section){
+  var list = section==="customer" ? (comments[cur.id]||[]) : (internal[cur.id]||[]);
+  var c = list[i]; if(!c) return;
+  var bodyEl = document.getElementById("cmt-body-"+section+"-"+i);
+  if(!bodyEl) return;
+  bodyEl.innerHTML =
+    "<textarea class='cinput' id='edit-ta-"+section+"-"+i+"' style='min-height:60px;margin-top:6px'>"+c.text+"</textarea>" +
+    "<div class='cmt-actions'>" +
+    "<button class='btn btn-blue' style='font-size:11px;padding:4px 12px' onclick='saveCmt("+i+",\""+section+"\")'>Save</button>" +
+    "<button class='btn btn-ghost' style='font-size:11px;padding:4px 12px' onclick='renderComments()'>Cancel</button>" +
+    "</div>";
+}
+function editComment(i){ editCmt(i,"customer"); }
+
+function saveCmt(i, section){
+  var ta = document.getElementById("edit-ta-"+section+"-"+i); if(!ta) return;
+  var newText = ta.value.trim(); if(!newText) return;
+  if(section==="customer"){
+    var list=comments[cur.id]||[]; list[i].text=newText; list[i].edited=true;
+    comments[cur.id]=list; localStorage.setItem("csm_comments",JSON.stringify(comments));
+  } else {
+    var list=internal[cur.id]||[]; list[i].text=newText; list[i].edited=true;
+    internal[cur.id]=list; localStorage.setItem("csm_internal",JSON.stringify(internal));
+  }
+  renderComments();
+}
+function saveComment(i){ saveCmt(i,"customer"); }
+
+function delCmt(i, section){
+  if(!confirm("Delete this?")) return;
+  if(section==="customer"){
+    var list=comments[cur.id]||[]; list.splice(i,1);
+    comments[cur.id]=list; localStorage.setItem("csm_comments",JSON.stringify(comments));
+  } else {
+    var list=internal[cur.id]||[]; list.splice(i,1);
+    internal[cur.id]=list; localStorage.setItem("csm_internal",JSON.stringify(internal));
+  }
+  renderComments();
+}
+function deleteComment(i){ delCmt(i,"customer"); }
 
 function editComment(i){
   var list = comments[cur.id] || [];
